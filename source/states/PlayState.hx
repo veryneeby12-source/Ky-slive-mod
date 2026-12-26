@@ -381,6 +381,10 @@ class PlayState extends MusicBeatState
 	var noteHitStage:Bool = ClientPrefs.data.noteHitStage;
 	var betterRecycle:Bool = ClientPrefs.data.betterRecycle;
 	var limitNotes:Int = ClientPrefs.data.limitNotes;
+	var autoTarget:Int = Std.parseInt(ClientPrefs.data.autoNoteLimit) ?? 0; // 'Off' = 0
+	var autoMax:Int = 0;
+	var autoTime:Float = 0;
+	var autoFrames:Int = 0;
 	var hideOverlapped:Float = ClientPrefs.data.hideOverlapped;
 	var skipSpawnNote:Bool = ClientPrefs.data.skipSpawnNote;
 	var breakTimeLimit:Bool = ClientPrefs.data.breakTimeLimit;
@@ -926,6 +930,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.createPost());
 
 		callOnScripts('onCreatePost');
+		if (ClientPrefs.data.hideStage) camGame.visible = false;
 
 		var splash:NoteSplash = new NoteSplash();
 		grpNoteSplashes.add(splash);
@@ -997,6 +1002,11 @@ class PlayState extends MusicBeatState
 		currSus.resize(8); prevSus.resize(8);
 
 		if (limitNotes == 0) limitNotes = 2147483647;
+		autoMax = limitNotes;
+		if (autoTarget > 0) {
+			autoTarget = Std.int(Math.min(autoTarget, ClientPrefs.data.framerate));
+			limitNotes = Std.int(Math.min(autoMax, 512));
+		}
 
 		var diff = ClientPrefs.data.noteOffset;
 		if (Conductor.songPosition - diff < startOnTime && startOnTime > 0) {
@@ -1992,7 +2002,7 @@ class PlayState extends MusicBeatState
 					swagNote.noteData |= (section.altAnim || (songNotes[3] == 'Alt Animation' || songNotes[3] == 1)) ? 1<<12 : 0; // altAnim
 					swagNote.noteData |= (songNotes[3] == 'No Animation' || songNotes[3] == 5) ? 1<<13 : 0; // noAnimation & noMissAnimaiton
 					
-					unspawnNotes[cnt] = swagNote;
+					unspawnNotes[notes + sectionNoteCnt] = swagNote;
 
 					if (songNotes[2] > 0.0)
 					{
@@ -2054,6 +2064,7 @@ class PlayState extends MusicBeatState
 				}
 			}
 		
+			unspawnNotes.resize(notes); // buang slot kosong dari ghost note
 			Eseq.pln('Merging Notes...');
 			for (usn in unspawnSustainNotes)
 				unspawnNotes.push(usn);
@@ -2430,6 +2441,8 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
+		if (autoTarget > 0 && generatedMusic && !paused) updateAutoLimit();
+
 		// Pre Render Image
 		if (preshot) renderFrame();
 		
@@ -3018,7 +3031,8 @@ class PlayState extends MusicBeatState
 		currSus[availNoteData] = castHold;
 		
 		shownTime = showNotes ? castHold ? Math.max(spawnTime / songSpeed, globalElapsed * 1000) : spawnTime / songSpeed : 0;
-		shownRealTime = shownTime * 0.001;
+		shownRealTime = shownTime * 0.001; // budget loop tetap penuh
+		shownTime *= ClientPrefs.data.spawnDistance * 0.01;
 	}
 	var spawnBPM:Float = 100; //just because
 	
@@ -3109,6 +3123,23 @@ class PlayState extends MusicBeatState
 		return false;
 	}
 
+	function updateAutoLimit()
+	{
+		autoTime += FlxG.rawElapsed;
+		autoFrames++;
+		if (autoTime < 0.25) return;
+
+		var fps:Float = autoFrames / autoTime;
+		autoTime = 0;
+		autoFrames = 0;
+
+		// turun cepat saat berat, naik pelan saat lancar
+		if (fps < autoTarget * 0.85)
+			limitNotes = Std.int(Math.max(Math.min(64, autoMax), Math.min(limitNotes, notes.countLiving()) * 0.8));
+		else if (fps > autoTarget * 0.95)
+			limitNotes = Std.int(Math.min(autoMax, limitNotes + 32.0));
+	}
+
 	public function noteSpawn()
 	{
 		timeout = nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp();
@@ -3130,7 +3161,7 @@ class PlayState extends MusicBeatState
 					canBeHit = fixedPosition > spam.seedNote.strumTime; // false is before, true is after
 					timeLimit = (nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp()) - timeout < shownRealTime;
 
-					isCanPass = !skipSpawnNote || (keepNotes ? !canBeHit : timeLimit);
+					isCanPass = !skipSpawnNote || (keepNotes ? !canBeHit : timeLimit) || (!cpuControlled && castMust && !canBeHit);
 					if (showAfter) {
 						if (!showAgain && !canBeHit) {
 							showAgain = true;
@@ -3197,7 +3228,7 @@ class PlayState extends MusicBeatState
 				noteJudge = castHold ? tooLate : canBeHit;
 				timeLimit = (nanoPosition ? CoolUtil.getNanoTime() : Timer.stamp()) - timeout < shownRealTime;
 
-				isCanPass = !skipSpawnNote || (keepNotes ? !tooLate : timeLimit);
+				isCanPass = !skipSpawnNote || (keepNotes ? !tooLate : timeLimit) || (!cpuControlled && castMust && !tooLate);
 
 				if (targetNote.cmpSpam != null) {
 					spamNotes.push({
@@ -3797,6 +3828,7 @@ class PlayState extends MusicBeatState
 						if (bfVocal) vocals.stop();
 						if (opVocal) opponentVocals.stop();
 						FlxG.sound.music.stop();
+						camGame.visible = true; // layar game over ada di camGame
 						openSubState(new GameOverSubstate(boyfriend));
 						gameOverTimer = null;
 					});
@@ -3806,6 +3838,7 @@ class PlayState extends MusicBeatState
 					if (bfVocal) vocals.stop();
 					if (opVocal) opponentVocals.stop();
 					FlxG.sound.music.stop();
+					camGame.visible = true; // layar game over ada di camGame
 					openSubState(new GameOverSubstate(boyfriend));
 				}
 
