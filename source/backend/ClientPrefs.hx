@@ -10,15 +10,15 @@ import states.InitState;
 @:structInit class SaveVariables {
 	// Mobile and Mobile Controls Releated
 	public var extraHints:String = "NONE"; // hitbox extra hint option
-	public var hitbox2:Bool = true; // hitbox extra button position option
-	public var dynamicColors:Bool = true; // yes cause its cool -Karim
-	public var controlsAlpha:Float = 0.6;
+	public var hitbox2:Bool = false; // hitbox extra button position option
+	public var dynamicColors:Bool = false; // yes cause its cool -Karim
+	public var controlsAlpha:Float = 0.5;
 	public var screensaver:Bool = false;
 	public var wideScreen:Bool = false;
 	#if android
 	public var storageType:String = "EXTERNAL";
 	#end
-	public var hitboxType:String = "Gradient";
+	public var hitboxType:String = 'Hidden';
 
 	// Game Renderer Settings
 	public var ffmpegMode:Bool = false;
@@ -43,7 +43,7 @@ import states.InitState;
 	public var turboBackup:Map<String, Dynamic> = []; // settingan asli sebelum Turbo
 	public var openDoor:String = "!";
 	public var showNotes:Bool = true;
-	public var showAfter:Bool = true;
+	public var showAfter:Bool = false;
 	public var keepNotes:Bool = false;
 	public var sortNotes:String = "After Note Finalized";
 	public var fastSort:Bool = true;
@@ -55,20 +55,20 @@ import states.InitState;
 	public var skipSpawnNote:Bool = true;
 	public var breakTimeLimit:Bool = true;
 	public var optimizeSpawnNote:Bool = true;
-	public var noteHitPreEvent:Bool = true;
-	public var noteHitEvent:Bool = true;
-	public var noteHitStage:Bool = true;
-	public var skipNoteEvent:Bool = true;
-	public var spawnNoteEvent:Bool = true;
-	public var disableGC:Bool = false;
+	public var noteHitPreEvent:Bool = false;
+	public var noteHitEvent:Bool = false;
+	public var noteHitStage:Bool = false;
+	public var skipNoteEvent:Bool = false;
+	public var spawnNoteEvent:Bool = false;
+	public var disableGC:Bool = true;
 
 	// Graphic Settings
-	public var lowQuality:Bool = false;
-	public var antialiasing:Bool = true;
-	public var shaders:Bool = true;
+	public var lowQuality:Bool = true;
+	public var antialiasing:Bool = false;
+	public var shaders:Bool = false;
 	public var swapGlitchWiggle:Bool = false;
-	public var noteShaders:Bool = true;
-	public var cacheOnGPU:Bool = #if !switch false #else true #end; //From Stilic (I think he hates us actually)
+	public var noteShaders:Bool = false;
+	public var cacheOnGPU:Bool = true; //From Stilic (I think he hates us actually)
 	public var vsync:Bool = false;
 	public var framerate:Int = 60;
 
@@ -76,89 +76,89 @@ import states.InitState;
 	public var lastFreeplayMod:String = '||bf';
 
 	// Visuals Settings
-	public var noteSkin:String = 'Default';
-	public var splashSkin:String = 'Psych';
-	public var splashAlpha:Float = 0.6;
-	public var splashCount:Int = 2;
-	public var holdSkin:String = 'Vanilla';
-	public var holdSplashAlpha:Float = 0.6;
+	public var noteSkin:String = 'HRK_Classic';
+	public var splashSkin:String = 'None';
+	public var splashAlpha:Float = 0;
+	public var splashCount:Int = 0;
+	public var holdSkin:String = 'None';
+	public var holdSplashAlpha:Float = 0;
 	public var splashOpponent:Bool = false;
-	public var strumAnim:Bool = true;
-	public var holdAnim:Bool = true;
+	public var strumAnim:Bool = false;
+	public var holdAnim:Bool = false;
 	public var hideHud:Bool = false;
-	public var numberFormat:Bool = false;
+	public var numberFormat:Bool = true;
 	public var showInfoType:String = "None";
-	public var timeBarType:String = 'Time Left';
-	public var flashing:Bool = true;
-	public var camZooms:Bool = true;
-	public var scoreZoom:Bool = true;
+	public var timeBarType:String = 'Time Elapsed';
+	public var flashing:Bool = false;
+	public var camZooms:Bool = false;
+	public var scoreZoom:Bool = false;
 	public var healthBarAlpha:Float = 1;
-	public var iconBopType:String = 'Default';
-	public var iconStrength:Bool = false;
+	public var iconBopType:String = 'HRK Style';
+	public var iconStrength:Bool = true;
 	public var showFPS:Bool = true;
 	public var showMemory:Bool = true;
 	public var showPeakMemory:Bool = true;
 	public var showOS:Bool = true;
 	public var fpsRate:Int = 60;
-	public var pauseMusic:String = 'Tea Time';
+	public var pauseMusic:String = 'None';
 	public var discordRPC:Bool = true;
 	public var timePrec:Int = 0;
-	public var showRating:Bool = true;
-	public var showComboNum:Bool = true;
+	public var showRating:Bool = false;
+	public var showComboNum:Bool = false;
 	public var showCombo:Bool = false;
-	public var comboStacking:Bool = true;
-	public var changeNotes:Bool = false;
+	public var comboStacking:Bool = false;
+	public var changeNotes:Bool = true;
 
 	// Gameplay Settings
 	public var downScroll:Bool = false;
 	public var middleScroll:Bool = false;
 	public var opponentStrums:Bool = true;
-	public var overHealth:Bool = false;
-	public var healthDrain:Bool = false;
-	public var drainAccuracy:Int = 500;
-	public var updateStepLimit:Int = 1;
+	public var overHealth:Bool = true;
+	public var healthDrain:Bool = true;
+	public var drainAccuracy:Int = 0;
+	public var updateStepLimit:Int = 0;
 	public var ghostTapping:Bool = true;
-	public var skipGhostNotes:Bool = false;
-	public var ghostRange:Float = 0.01;
-	public var autoPause:Bool = true;
-	public var checkForUpdates:Bool = true;
-	public var noReset:Bool = false;
-	public var nanoPosition:Bool = false;
-	public var syncThreshold:Int = #if desktop 20 #else 50 #end;
-	public var randomText:Bool = false;
+	public var skipGhostNotes:Bool = true;
+	public var ghostRange:Float = 0.05;
+	public var autoPause:Bool = false;
+	public var checkForUpdates:Bool = false;
+	public var noReset:Bool = true;
+	public var nanoPosition:Bool = true;
+	public var syncThreshold:Int = 50;
+	public var randomText:Bool = true;
 	public var randomChance:Float = 1;
 	public var bgmVolume:Float = 1;
 	public var sfxVolume:Float = 1;
 	public var hitsoundVolume:Float = 0;
-	public var vibrating:Bool = false;
+	public var vibrating:Bool = true;
 	public var ratingOffset:Int = 0;
 	public var sickWindow:Int = 45;
 	public var goodWindow:Int = 90;
 	public var badWindow:Int = 135;
 	public var safeFrames:Float = 10;
 	public var f11Shortcut:Bool = false;
-	public var cacheOnCPU:Bool = #if android false #else true #end;
+	public var cacheOnCPU:Bool = true;
 
 	// V-Slice Settings
-	public var strictLoadingScreen:Bool = false;
+	public var strictLoadingScreen:Bool = true;
 	public var vsliceMobileControls:Bool = false;
-	public var vsliceFreeplayColors:Bool = true;
-	public var vsliceResults:Bool = true;
-	public var vsliceSpecialCards:Bool = true;
+	public var vsliceFreeplayColors:Bool = false;
+	public var vsliceResults:Bool = false;
+	public var vsliceSpecialCards:Bool = false;
 	public var vsliceSongPosition:Bool = false;
-	public var vsliceSmoothBar:Bool = true;
+	public var vsliceSmoothBar:Bool = false;
 	public var vsliceSmoothNess:Float = 0.25;
 	public var vsliceLoadInstAll:Bool = false;
 	public var vsliceBotPlayPlace:String = "Time Bar";
-	public var loggingType:String = "None";
+	public var loggingType:String = 'Console';
 	public var vsliceLegacyBar:Bool = false;
 	public var vsliceSystemCursor:Bool = true;
-	public var vsliceNaughtyness:Bool = #if mobile false #else true #end;
+	public var vsliceNaughtyness:Bool = false;
 	public var vsliceForceNewTag:Bool = false;
 	public var hideBaseSongs:Bool = false;
 
 	// Export & Import JSON Options
-	public var doExport:Bool = false;
+	public var doExport:Bool = true;
 	public var doImport:Bool = false;
 	public var formatJS:Bool = true;
 	public var clipboard:Bool = false;
@@ -194,7 +194,7 @@ import states.InitState;
 		'instakill' => false,
 		'instacrash' => false,
 		'practice' => false,
-		'botplay' => false,
+		'botplay' => true,
 		'opponentplay' => false
 	];
 
@@ -386,10 +386,6 @@ class ClientPrefs {
 		#if (!html5 && !switch)
 		FlxG.autoPause = ClientPrefs.data.autoPause;
 
-		if(FlxG.save.data.framerate == null) {
-			final refreshRate:Int = FlxG.stage.application.window.displayMode.refreshRate;
-			data.framerate = Std.int(FlxMath.bound(refreshRate, 60, 240));
-		}
 		#end
 
 		if(data.framerate > FlxG.drawFramerate)
