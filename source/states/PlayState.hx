@@ -245,6 +245,8 @@ class PlayState extends MusicBeatState
 	private var updateTime:Bool = true;
 
 	public static var changedDifficulty:Bool = false;
+	public var scoreInvalid:Bool = false; // gameplay settings changed mid-song
+	public static var weekInvalid:Bool = false;
 	public static var chartingMode:Bool = false;
 
 	// Recycling PopUps
@@ -3702,6 +3704,67 @@ class PlayState extends MusicBeatState
 
 	var cancelCount:Int = 0;
 	var pauseTimer:FlxTimer;
+	public function invalidateScore()
+	{
+		scoreInvalid = true;
+		changedDifficulty = true;
+		if (isStoryMode) weekInvalid = true;
+	}
+
+	// Applies only what changed, so values set by scripts are left alone
+	public function applyGameplaySettings(before:Map<String, Dynamic>)
+	{
+		var anyChange:Bool = false;
+		function changed(key:String):Bool
+		{
+			var result:Bool = before.get(key) != ClientPrefs.getGameplaySetting(key);
+			if (result) anyChange = true;
+			return result;
+		}
+
+		if (changed('healthgain')) healthGain = ClientPrefs.getGameplaySetting('healthgain');
+		if (changed('healthloss')) healthLoss = ClientPrefs.getGameplaySetting('healthloss');
+		if (changed('instakill')) instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
+		if (changed('instacrash')) instacrashOnMiss = ClientPrefs.getGameplaySetting('instacrash');
+
+		if (changed('practice'))
+		{
+			practiceMode = ClientPrefs.getGameplaySetting('practice');
+			setOnScripts('practice', practiceMode);
+		}
+
+		if (changed('botplay'))
+		{
+			cpuControlled = ClientPrefs.getGameplaySetting('botplay') || ffmpegMode || !showNotes;
+			botplayTxt.visible = cpuControlled;
+			botplayTxt.alpha = 1;
+			botplaySine = 0;
+			setOnScripts('botPlay', cpuControlled);
+		}
+
+		if (changed('songspeed')) playbackRate = ClientPrefs.getGameplaySetting('songspeed');
+
+		var typeChanged:Bool = changed('scrolltype');
+		var speedChanged:Bool = changed('scrollspeed');
+		if (typeChanged || speedChanged)
+		{
+			if (songSpeedTween != null)
+			{
+				songSpeedTween.cancel();
+				songSpeedTween = null;
+			}
+			songSpeedType = ClientPrefs.getGameplaySetting('scrolltype');
+			var base:Float = songSpeedType == 'constant' ? 1 : SONG.speed;
+			songSpeed = base * ClientPrefs.getGameplaySetting('scrollspeed') * songSpeedRate;
+		}
+
+		if (anyChange)
+		{
+			invalidateScore();
+			updateScoreText();
+		}
+	}
+
 	function openPauseMenu()
 	{
 		if (ffmpegMode && !previewRender) {
@@ -4426,7 +4489,7 @@ class PlayState extends MusicBeatState
 
 				#if !switch
 					//!! We have to save the score for current song BEFORE loading the next one
-					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')){
+					if(!scoreInvalid && !ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')){
 						var percent:Float = ratingPercent;
 						if(Math.isNaN(percent)) percent = 0;
 						Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent,songMisses == 0);
@@ -4445,7 +4508,7 @@ class PlayState extends MusicBeatState
 
 					canResync = false;
 
-					if (!practiceMode && !cpuControlled)
+					if (!weekInvalid && !practiceMode && !cpuControlled)
 					{
 						StoryMenuState.weekCompleted.set(WeekData.weeksList[storyWeek], true);
 
@@ -4455,7 +4518,7 @@ class PlayState extends MusicBeatState
 						FlxG.save.data.weekCompleted = StoryMenuState.weekCompleted;
 						FlxG.save.flush();
 					}
-					zoomIntoResultsScreen(prevScore < campaignSaveData.score, campaignSaveData, prevRank);
+					zoomIntoResultsScreen(!weekInvalid && prevScore < campaignSaveData.score, campaignSaveData, prevRank);
 					campaignSaveData = FunkinTools.newTali();
 
 					changedDifficulty = false;
@@ -4495,11 +4558,11 @@ class PlayState extends MusicBeatState
 
 				canResync = false;
 				
-				zoomIntoResultsScreen(prevScore < tempActiveTallises.score, tempActiveTallises, prevRank);
+				zoomIntoResultsScreen(!scoreInvalid && prevScore < tempActiveTallises.score, tempActiveTallises, prevRank);
 				changedDifficulty = false;
 
 				#if !switch
-				if (!practiceMode && !cpuControlled)
+				if (!scoreInvalid && !practiceMode && !cpuControlled)
 				{
 					var percent:Float = ratingPercent;
 					if (Math.isNaN(percent))
@@ -5990,7 +6053,7 @@ class PlayState extends MusicBeatState
 			return;
 
 		var usedPractice:Bool = (practiceMode || cpuControlled);
-		if (cpuControlled)
+		if (cpuControlled || scoreInvalid)
 			return;
 
 		for (name in achievesToCheck)
