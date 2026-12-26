@@ -328,10 +328,10 @@ class Paths
 			var intarnalFile = Path.withoutExtension(key);
 
 			#if ATSC_SUPPORT
-			var extension = ".astc";
-			var file:String = getPath(intarnalFile+extension, IMAGE, parentFolder, true);
-			trace(file);
-			bitmap = NativeFileSystem.getBitmap(file);
+			var astc:String = getPath(intarnalFile + '.astc', IMAGE, parentFolder, true);
+			// A mod's PNG must still win over the base game's ASTC
+			var modPng = !astc.startsWith('mods') && getPath(intarnalFile + '.png', IMAGE, parentFolder, true).startsWith('mods');
+			if (!modPng) bitmap = ASTCLoader.load(astc);
 			#end
 
 			if (bitmap == null){
@@ -405,6 +405,14 @@ class Paths
 
 			if (NativeFileSystem.exists(mods(Mods.currentModDirectory + '/' + modKey)) || NativeFileSystem.exists(mods(modKey)))
 				return true;
+		}
+		#end
+		#if ATSC_SUPPORT
+		// PNGs are left out of ASTC builds, so an .astc counts as the image
+		if (key.endsWith('.png'))
+		{
+			var astcKey = key.substr(0, key.length - 4) + '.astc';
+			if (NativeFileSystem.exists(getPath(astcKey, type, parentFolder, !ignoreMods))) return true;
 		}
 		#end
 		return (NativeFileSystem.exists(getPath(key, type, parentFolder, false)));
