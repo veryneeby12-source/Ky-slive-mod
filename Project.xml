@@ -57,7 +57,7 @@ xsi:schemaLocation="http://lime.openfl.org/project/1.0.4 http://lime.openfl.org/
 	<define name="VIDEOS_ALLOWED" if="desktop || mobile" unless="32bits || hl"/> 
 
 	<!-- Do we want to use ATSC compression?-->
-	<!-- <define name="ATSC_SUPPORT" if="android"/>  -->
+	<define name="ATSC_SUPPORT" if="android"/>
 	
 	<!-- Displays a "Touch here to play" screen-->
 	<define name="TOUCH_HERE_TO_PLAY" if="TOUCH_CONTROLS_ALLOWED debug"/>
