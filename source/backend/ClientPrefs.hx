@@ -140,7 +140,6 @@ import states.InitState;
 	public var cacheOnCPU:Bool = #if android false #else true #end;
 
 	// V-Slice Settings
-	public var vsliceFreeplay:Bool = true;
 	public var strictLoadingScreen:Bool = false;
 	public var vsliceMobileControls:Bool = false;
 	public var vsliceFreeplayColors:Bool = true;

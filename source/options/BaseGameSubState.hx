@@ -10,12 +10,6 @@ class BaseGameSubState extends BaseOptionsMenu {
         title = Language.getPhrase("vslice_menu","P-Slice settings");
         rpcTitle = "P-Slice settings menu";
 
-        var option:Option = new Option('Use New Freeplay State',
-			"If disabled, it uses Psych Engine's Freeplay State instead of the new one.",
-			'vsliceFreeplay',
-			BOOL);
-		addOption(option);
-
         var option:Option = new Option('Freeplay Dynamic Coloring',
 			'Enables dynamic freeplay background colors. Disable this if you prefer the original V-Slice freeplay menu colors.',
 			'vsliceFreeplayColors',

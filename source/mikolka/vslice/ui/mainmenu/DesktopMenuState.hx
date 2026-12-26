@@ -140,7 +140,7 @@ class DesktopMenuState extends FlxBasic
 							case 'story_mode':
 								MusicBeatState.switchState(new StoryMenuState());
 							case 'freeplay':
-								if (ClientPrefs.data.vsliceFreeplay) {
+								if (false) {
 									host.persistentDraw = true;
 									host.persistentUpdate = false;
 									// Freeplay has its own custom transition

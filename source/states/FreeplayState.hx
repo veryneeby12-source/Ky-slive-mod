@@ -212,7 +212,7 @@ class FreeplayState extends MusicBeatState
 		super.create();
 		
 		#if debug trace(fromResultState); #end
-		if (fromResultState && !ClientPrefs.data.vsliceFreeplay && (!FlxG.sound.music.playing || FlxG.sound.music.volume == 0)) {
+		if (fromResultState && !false && (!FlxG.sound.music.playing || FlxG.sound.music.volume == 0)) {
 			closeSubState();
 			FlxTransitionableState.skipNextTransIn = false;
 			FlxTransitionableState.skipNextTransOut = false;

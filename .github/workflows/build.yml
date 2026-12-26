@@ -85,6 +85,14 @@ jobs:
           haxelib run lime config JAVA_HOME $JAVA_HOME_17_arm64
           haxelib run lime config ANDROID_SETUP true
 
+      - name: Convert ASTC
+        if: inputs.exportPath == 'android'
+        run: |
+          curl -fL -o astc.zip https://github.com/ARM-software/astc-encoder/releases/download/5.3.0/astcenc-5.3.0-macos-universal.zip
+          unzip -q astc.zip -d astc
+          chmod +x astc/bin/astcenc
+          ASTCENC="$PWD/astc/bin/astcenc" bash setup/astc-premultiplied.sh
+
       - name: Compile
         run: haxelib run lime build ${{ inputs.buildArgs }}
 

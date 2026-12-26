@@ -53,7 +53,7 @@ class MobileMenuState extends FlxBasic {
 		grid.makeButton('freeplay', 0, () ->
 		{
 			FlxG.mouse.visible = false;
-			if (ClientPrefs.data.vsliceFreeplay) {
+			if (false) {
 				host.persistentDraw = true;
 				host.persistentUpdate = false;
 				// Freeplay has its own custom transition

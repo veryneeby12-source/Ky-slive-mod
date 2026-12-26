@@ -4528,7 +4528,7 @@ class PlayState extends MusicBeatState
 			{
 				camOther.fade(FlxColor.BLACK, 0.6, false, () ->
 				{
-					if (ClientPrefs.data.vsliceFreeplay) {
+					if (false) {
 						FlxTransitionableState.skipNextTransOut = true;
 						FlxG.switchState(() -> NewFreeplayState.build({
 							{
@@ -4550,7 +4550,7 @@ class PlayState extends MusicBeatState
 			}
 			else if (!isStoryMode)
 			{
-				if (ClientPrefs.data.vsliceFreeplay) {
+				if (false) {
 					FlxTransitionableState.skipNextTransIn = true;
 					FlxTransitionableState.skipNextTransOut = true;
 					openSubState(new StickerSubState(null, (sticker) -> NewFreeplayState.build({

@@ -463,12 +463,12 @@ class PauseSubState extends MusicBeatSubstate
 					PlayState.seenCutscene = false;
 					//! not yet
 					Mods.loadTopMod();
-					FlxTransitionableState.skipNextTransIn = FlxTransitionableState.skipNextTransOut = ClientPrefs.data.vsliceFreeplay;
+					FlxTransitionableState.skipNextTransIn = FlxTransitionableState.skipNextTransOut = false;
 
 					if (PlayState.isStoryMode)
 					{
 						PlayState.storyPlaylist = [];
-						if (ClientPrefs.data.vsliceFreeplay) {
+						if (false) {
 							openSubState(new StickerSubState(null, sticker -> new StoryMenuState(sticker)));
 						} else {
 							MusicBeatState.switchState(new StoryMenuState());
@@ -477,7 +477,7 @@ class PauseSubState extends MusicBeatSubstate
 					}
 					else
 					{
-						if (ClientPrefs.data.vsliceFreeplay) {
+						if (false) {
 							openSubState(new StickerSubState(null, sticker -> NewFreeplayState.build(null, sticker)));
 						} else {
 							MusicBeatState.switchState(new FreeplayState());

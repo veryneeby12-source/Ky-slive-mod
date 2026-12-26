@@ -144,7 +144,7 @@ class GameOverSubstate extends MusicBeatSubstate
 				{
 					PlayState.storyPlaylist = [];
 					
-					if (ClientPrefs.data.vsliceFreeplay)
+					if (false)
 						openSubState(new StickerSubState(null, (sticker) -> new StoryMenuState(sticker)));
 					else {
 						FlxTransitionableState.skipNextTransIn = true;
@@ -155,7 +155,7 @@ class GameOverSubstate extends MusicBeatSubstate
 				}
 				else
 				{
-					if (ClientPrefs.data.vsliceFreeplay)
+					if (false)
 						openSubState(new StickerSubState(null, (sticker) -> NewFreeplayState.build(null, sticker)));
 					else {
 						FlxTransitionableState.skipNextTransIn = true;

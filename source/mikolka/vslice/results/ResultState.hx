@@ -84,7 +84,7 @@ class ResultState extends MusicBeatSubState
 	final cameraEverything:FunkinCamera;
 	
 	var isHighRank:Bool = false;
-	var isNewFreePlay:Bool = ClientPrefs.data.vsliceFreeplay;
+	var isNewFreePlay:Bool = false;
 
 	public function new(params:ResultsStateParams)
 	{
