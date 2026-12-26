@@ -25,6 +25,37 @@ class OptimizeSettingsSubState extends BaseOptionsMenu
 		title = 'Optimizations';
 		rpcTitle = 'Optimization Settings Menu'; //for Discord Rich Presence
 
+		var turbo:Option = new Option('Turbo Mode:',
+			"Lancar: turns off heavy effects.\nGila: also low quality, no antialiasing, splashes, rating or zoom.\nBrutal: also no note colors, strum/hold anims or flashing.\nOff restores your settings.",
+			'turboMode',
+			STRING,
+			['Off', 'Lancar', 'Gila', 'Brutal']);
+		turbo.onChange = ClientPrefs.applyTurbo;
+		addOption(turbo);
+
+		var auto:Option = new Option('Auto Note Limit',
+			"Lowers the visible note limit when FPS drops\nbelow this target, raises it when smooth.",
+			'autoNoteLimit',
+			STRING,
+			['Off', '30', '45', '60', '90', '120']);
+		addOption(auto);
+
+		var stage:Option = new Option('Hide Stage & Characters',
+			"Stops drawing the stage and characters.\nNotes and HUD stay visible.",
+			'hideStage',
+			BOOL);
+		addOption(stage);
+
+		var dist:Option = new Option('Note Spawn Distance',
+			"How early notes appear. Lower means fewer notes\non screen, but they may pop in mid-screen.",
+			'spawnDistance',
+			INT);
+		dist.displayFormat = '%v%';
+		dist.minValue = 25;
+		dist.maxValue = 100;
+		dist.changeValue = 5;
+		addOption(dist);
+
 		//Working in Progress!
         var option:Option = new Option('Work in Progress', //Name
 			"Make changes at your own risk.", //Description
