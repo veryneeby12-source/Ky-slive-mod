@@ -75,7 +75,7 @@ abstract class SngCapsuleData{
 		difficultyRating = meta.songRating;
 
 		metaAllowNew = meta.allowNewTag;
-		allowErect = meta.allowErectVariants;
+		allowErect = false; // varian Erect dimatikan
 		freeplayPrevStart = meta.freeplayPrevStart / meta.freeplaySongLength;
 		freeplayPrevEnd = meta.freeplayPrevEnd / meta.freeplaySongLength;
 		albumId = meta.albumId;
