@@ -14,6 +14,7 @@ import flixel.util.FlxStringUtil;
 import flixel.addons.transition.FlxTransitionableState;
 import mikolka.vslice.StickerSubState;
 import options.OptionsState;
+import options.GameplayChangersSubstate;
 
 class PauseSubState extends MusicBeatSubstate
 {
@@ -25,6 +26,7 @@ class PauseSubState extends MusicBeatSubstate
 		'Restart Song',
 		#if TOUCH_CONTROLS_ALLOWED 'Chart Editor', #end
 		'Change Difficulty',
+		'Gameplay Settings',
 		'Options',
 		'Exit to menu'
 	];
@@ -42,6 +44,7 @@ class PauseSubState extends MusicBeatSubstate
 	var missingText:FlxText;
 
 	var inVid:Bool;
+	var inGameplayMenu:Bool = false;
 
 	public var cutscene_allowSkipping = true;
 	public var cutscene_hardReset = true;
@@ -316,7 +319,7 @@ class PauseSubState extends MusicBeatSubstate
 		}
 
 		#if TOUCH_CONTROLS_ALLOWED
-		if (touchPad == null) // sometimes it dosent add the tpad, hopefully this fixes it
+		if (touchPad == null && !inGameplayMenu) // sometimes it dosent add the tpad, hopefully this fixes it
 		{
 			addTouchPad(PlayState.chartingMode ? 'LEFT_FULL' : 'UP_DOWN', 'A');
 			addTouchPadCamera();
@@ -402,9 +405,12 @@ class PauseSubState extends MusicBeatSubstate
 					menuItems = difficultyChoices;
 					deleteSkipTimeText();
 					regenMenu();
+				case 'Gameplay Settings':
+					openGameplaySettings();
+					return;
 				case 'Toggle Practice Mode':
 					pSte.practiceMode = !pSte.practiceMode;
-					PlayState.changedDifficulty = true;
+					pSte.invalidateScore();
 					practiceText.visible = pSte.practiceMode;
 					if (practiceText.visible) {
 						FlxTween.tween(practiceText, {alpha: 1, y: practiceText.y}, 0.4, {ease: FlxEase.quartInOut, startDelay: 0.9});
@@ -427,7 +433,7 @@ class PauseSubState extends MusicBeatSubstate
 					pSte.finishSong(true);
 				case 'Toggle Botplay':
 					pSte.cpuControlled = !pSte.cpuControlled;
-					PlayState.changedDifficulty = true;
+					pSte.invalidateScore();
 					pSte.botplayTxt.visible = pSte.cpuControlled;
 					pSte.botplayTxt.alpha = 1;
 					pSte.botplaySine = 0;
@@ -517,6 +523,37 @@ class PauseSubState extends MusicBeatSubstate
 			addTouchPadCamera();
 		}
 		#end
+	}
+
+	function openGameplaySettings()
+	{
+		var before:Map<String, Dynamic> = ClientPrefs.data.gameplaySettings.copy();
+		var menu = new GameplayChangersSubstate();
+		menu.closeCallback = function()
+		{
+			inGameplayMenu = false;
+			controls.isInSubstate = true;
+			grpMenuShit.visible = true;
+			cantUnpause = 0.1;
+
+			pSte.applyGameplaySettings(before);
+			practiceText.visible = pSte.practiceMode;
+			practiceText.alpha = 1;
+
+			#if TOUCH_CONTROLS_ALLOWED
+			if (touchPad == null)
+			{
+				addTouchPad(menuItems.contains('Skip Time') ? 'LEFT_FULL' : 'UP_DOWN', 'A');
+				addTouchPadCamera();
+			}
+			#end
+		};
+
+		inGameplayMenu = true;
+		grpMenuShit.visible = false;
+		if (skipTimeText != null) skipTimeText.visible = false;
+		#if TOUCH_CONTROLS_ALLOWED removeTouchPad(); #end
+		openSubState(menu);
 	}
 
 	function deleteSkipTimeText()
