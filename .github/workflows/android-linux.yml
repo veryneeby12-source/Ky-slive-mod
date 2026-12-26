@@ -1,0 +1,43 @@
+name: Build Android (Linux)
+on:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.6
+
+      - name: Install libraries
+        run: |
+          haxelib newrepo
+          bash setup/mobile.sh
+          P=$(haxelib libpath hxcpp)
+          if [ ! -f "$P/hxcpp.n" ]; then (cd "$P/tools/hxcpp" && haxe compile.hxml); fi
+
+      - name: Configure Android
+        run: |
+          haxelib run lime config ANDROID_SDK $ANDROID_HOME
+          haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_LATEST_HOME
+          haxelib run lime config JAVA_HOME $JAVA_HOME_17_X64
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Convert ASTC
+        run: |
+          curl -fL -o astc.zip https://github.com/ARM-software/astc-encoder/releases/download/5.3.0/astcenc-5.3.0-linux-x64.zip
+          unzip -q astc.zip -d astc
+          chmod +x astc/bin/astcenc-avx2
+          ASTCENC="$PWD/astc/bin/astcenc-avx2" bash setup/astc-premultiplied.sh
+
+      - name: Compile
+        run: haxelib run lime build android
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: H-Slice_android
+          path: export/release/android/bin/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
