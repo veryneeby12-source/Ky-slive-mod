@@ -68,13 +68,13 @@ class WeekData {
 		this.fileName = fileName;
 	}
 
-	public static function reloadWeekFiles(isStoryMode:Null<Bool> = false)
+	public static function reloadWeekFiles(isStoryMode:Null<Bool> = false, includeBase:Bool = false)
 	{
 		weeksList = [];
 		weeksLoaded.clear();
 		#if MODS_ALLOWED
 		var directories:Array<String> = [Paths.mods()];
-		if (true) {
+		if (includeBase || !ClientPrefs.data.hideBaseSongs) {
 			directories.push(Paths.getSharedPath());
 		}
 		var originalLength:Int = directories.length;
@@ -134,6 +134,10 @@ class WeekData {
 				}
 			}
 		}
+
+		// No mod weeks at all: show the base songs so the menus are never empty
+		if (weeksList.length == 0 && !includeBase && ClientPrefs.data.hideBaseSongs)
+			reloadWeekFiles(isStoryMode, true);
 		#end
 	}
 

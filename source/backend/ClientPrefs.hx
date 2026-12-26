@@ -151,6 +151,7 @@ import states.InitState;
 	public var vsliceSystemCursor:Bool = true;
 	public var vsliceNaughtyness:Bool = #if mobile false #else true #end;
 	public var vsliceForceNewTag:Bool = false;
+	public var hideBaseSongs:Bool = false;
 
 	// Export & Import JSON Options
 	public var doExport:Bool = false;
