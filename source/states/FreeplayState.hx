@@ -48,6 +48,9 @@ class FreeplayState extends MusicBeatState
 
 	var grpSongs:FlxTypedGroup<Alphabet>;
 	var iconGroup:FlxTypedGroup<HealthIcon>;
+	// Created only when a song first comes on screen
+	var songTexts:Map<Int, Alphabet> = [];
+	var songIcons:Map<Int, HealthIcon> = [];
 
 	var curPlaying:Bool = false;
 
@@ -122,13 +125,7 @@ class FreeplayState extends MusicBeatState
 				}
 				addSong(song[0], i, song[1], FlxColor.fromRGB(colors[0], colors[1], colors[2]));
 			}
-			
-			if (ClientPrefs.data.numberFormat)
-				Eseq.p('Loading Weeklist (${CoolUtil.formatMoney(i+1)}/${CoolUtil.formatMoney(WeekData.weeksList.length)})');
-			else
-				Eseq.p('Loading Weeklist (${i+1}/${WeekData.weeksList.length})');
 		}
-		Sys.print("\n");
 		Mods.loadTopMod();
 
 		bg = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
@@ -174,13 +171,13 @@ class FreeplayState extends MusicBeatState
 		
 		loadingTextBG = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
 		loadingTextBG.alpha = 0.6;
-		loadingTextBG.visible = true;
+		loadingTextBG.visible = false;
 		add(loadingTextBG);
 
 		loadingText = new FlxText(0, 0, FlxG.width, '');
 		loadingText.setFormat(Paths.font("vcr.ttf"), 60, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		loadingText.scrollFactor.set();
-		loadingText.visible = true;
+		loadingText.visible = false;
 		loadingText.antialiasing = ClientPrefs.data.antialiasing;
 		add(loadingText);
 
@@ -238,6 +235,7 @@ class FreeplayState extends MusicBeatState
 
 	function loadSong(index:Int) {
 		var song = songs[index];
+		var lastDirectory = Mods.currentModDirectory;
 
 		var songText = new Alphabet(90, 320, song.name, true);
 		songText.targetY = index;
@@ -255,6 +253,11 @@ class FreeplayState extends MusicBeatState
 		songText.visible = songText.active = songText.isMenuItem = false;
 		icon.visible = icon.active = false;
 		iconGroup.add(icon);
+
+		songText.alpha = icon.alpha = index == curSelected ? 1 : 0.6;
+		songTexts.set(index, songText);
+		songIcons.set(index, icon);
+		Mods.currentModDirectory = lastDirectory;
 
 		// songText.x += 40;
 		// DONT PUT X IN THE FIRST PARAMETER OF new ALPHABET() !!
@@ -298,45 +301,19 @@ class FreeplayState extends MusicBeatState
 		if (WeekData.weeksList.length < 1)
 			return;
 		
-		// Loading the chartlist
-		while (loading < songs.length) {
-			loadSong(loading++);
-			delayTime = Timer.stamp() - stampTime;
-			if (delayTime > 1 / Math.min(ClientPrefs.data.framerate, 30) || loading >= songs.length) {
-				var curr = "", total = "", prog = CoolUtil.floatToStringPrecision(loading * 100.0 / songs.length, 1);
+		// First frame: show the UI; song entries are created as they scroll into view
+		if (loading == 0) {
+			loading = 1;
+			WeekData.setDirectoryFromWeek();
+			scoreText.visible = scoreBG.visible = diffText.visible = bottomBG.visible = bottomText.visible = true;
 
-				if (ClientPrefs.data.numberFormat) {
-					curr = CoolUtil.formatMoney(loading);
-					total = CoolUtil.formatMoney(songs.length);
-				} else {
-					curr = Std.string(loading); total = Std.string(songs.length);
-				}
+			if (ClientPrefs.data.disableGC && !MemoryUtil.isGcEnabled)
+				MemoryUtil.enable();
 
-				Eseq.p('Loading Songs - $curr / $total - $prog %');
-				
-				loadingText.text = 'Loading Songs...\n$curr / $total - $prog %';
-				loadingText.screenCenter();
-
-				stampTime = Timer.stamp();
-
-				if (loading >= songs.length) {
-					Eseq.pln('\nLoading Done');
-					WeekData.setDirectoryFromWeek();
-					loadingText.visible = loadingTextBG.visible = false;
-					scoreText.visible = scoreBG.visible = diffText.visible = bottomBG.visible = bottomText.visible = true;
-
-					if (ClientPrefs.data.disableGC && !MemoryUtil.isGcEnabled) {
-						MemoryUtil.enable();
-						MemoryUtil.collect(true);
-					}
-
-					changeSelection();
-					updateTexts(delayTime);
-				}
-
-				super.update(delayTime);
-				return;
-			}
+			changeSelection(0, false);
+			updateTexts(elapsed);
+			super.update(elapsed);
+			return;
 		}
 
 		if (FlxG.sound.music.volume < 0.7 * ClientPrefs.data.bgmVolume)
@@ -662,7 +639,7 @@ class FreeplayState extends MusicBeatState
 	var lastDiff:Int;
 	function changeSelection(change:Int = 0, play:Bool = true)
 	{
-		if (player.playingMusic || grpSongs.length == 0 || iconGroup.length == 0)
+		if (player.playingMusic || songs.length == 0)
 			return;
 
 		curSelected = FlxMath.wrap(curSelected + change, 0, songs.length-1);
@@ -677,16 +654,8 @@ class FreeplayState extends MusicBeatState
 			FlxTween.color(bg, 1, bg.color, intendedColor);
 		}
 
-		for (num => item in grpSongs.members)
-		{
-			item.alpha = 0.6;
-			iconGroup.members[num].alpha = 0.6;
-			if (item.targetY == curSelected)
-			{
-				item.alpha = 1;
-				iconGroup.members[num].alpha = 1;
-			}
-		}
+		for (num => item in songTexts)
+			item.alpha = songIcons.get(num).alpha = num == curSelected ? 1 : 0.6;
 		
 		Mods.currentModDirectory = songs[curSelected].folder;
 		PlayState.storyWeek = songs[curSelected].week;
@@ -727,12 +696,12 @@ class FreeplayState extends MusicBeatState
 
 	public function updateTexts(elapsed:Float = 0.0)
 	{
-		if (grpSongs.length == 0 || iconGroup.length == 0) return;
+		if (songs.length == 0) return;
 		lerpSelected = FlxMath.lerp(curSelected, lerpSelected, Math.exp(-elapsed * 9.6));
 		for (i in _lastVisibles)
 		{
-			grpSongs.members[i].visible = grpSongs.members[i].active = false;
-			iconGroup.members[i].visible = iconGroup.members[i].active = false;
+			songTexts.get(i).visible = songTexts.get(i).active = false;
+			songIcons.get(i).visible = songIcons.get(i).active = false;
 		}
 		_lastVisibles = [];
 
@@ -740,12 +709,13 @@ class FreeplayState extends MusicBeatState
 		max = Math.round(Math.max(0, Math.min(songs.length, lerpSelected + _drawDistance)));
 		for (i in min...max)
 		{
-			var item:Alphabet = grpSongs.members[i];
+			if (!songTexts.exists(i)) loadSong(i);
+			var item:Alphabet = songTexts.get(i);
 			item.visible = item.active = true;
 			item.x = ((item.targetY - lerpSelected) * item.distancePerItem.x) + item.startPosition.x;
 			item.y = ((item.targetY - lerpSelected) * 1.3 * item.distancePerItem.y) + item.startPosition.y;
 
-			var icon:HealthIcon = iconGroup.members[i];
+			var icon:HealthIcon = songIcons.get(i);
 			icon.visible = icon.active = true;
 			_lastVisibles.push(i);
 		}
