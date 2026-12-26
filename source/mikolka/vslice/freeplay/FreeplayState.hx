@@ -252,7 +252,7 @@ class FreeplayState extends MusicBeatSubstate
 		super();
 		inNewFreeplayState = true;
 		var saveBox = VsliceOptions.LAST_MOD;
-		currentCharacterId = saveBox.char_name;
+		currentCharacterId = Constants.DEFAULT_CHARACTER; // tanpa Pico Mix
 
 		// switch to the character's mod to load her registry
 		if (ModsHelper.isModDirEnabled(saveBox.mod_dir))
@@ -1358,6 +1358,10 @@ class FreeplayState extends MusicBeatSubstate
 
 	function tryOpenCharSelect():Void
 	{
+		// character select dimatikan (pintu ke Pico Mix)
+		FunkinSound.playOnce(Paths.sound('cancelMenu'), ClientPrefs.data.sfxVolume);
+		return;
+
 		// Check if we have ACCESS to character select!
 		#if debug
 		trace('Is Pico unlocked? ${PlayerRegistry.instance.fetchEntry('pico')?.isUnlocked()}');
@@ -1582,7 +1586,7 @@ class FreeplayState extends MusicBeatSubstate
 		#if FEATURE_DEBUG_FUNCTIONS
 		if (FlxG.keys.justPressed.P)
 		{
-			var chara = currentCharacterId == "pico" ? Constants.DEFAULT_CHARACTER : "pico";
+			var chara = Constants.DEFAULT_CHARACTER;
 			VsliceOptions.LAST_MOD = {mod_dir: "", char_name: chara};
 			FlxG.switchState(() -> FreeplayState.build());
 		}
