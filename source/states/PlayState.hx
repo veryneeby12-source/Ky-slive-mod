@@ -384,6 +384,7 @@ class PlayState extends MusicBeatState
 	var autoTarget:Int = Std.parseInt(ClientPrefs.data.autoNoteLimit) ?? 0; // 'Off' = 0
 	var autoMax:Int = 0;
 	var autoTime:Float = 0;
+	var autoLast:Float = 0;
 	var autoFrames:Int = 0;
 	var hideOverlapped:Float = ClientPrefs.data.hideOverlapped;
 	var skipSpawnNote:Bool = ClientPrefs.data.skipSpawnNote;
@@ -3125,7 +3126,9 @@ class PlayState extends MusicBeatState
 
 	function updateAutoLimit()
 	{
-		autoTime += FlxG.rawElapsed;
+		var autoNow:Float = haxe.Timer.stamp();
+		if (autoLast > 0) autoTime += Math.min(autoNow - autoLast, 0.25);
+		autoLast = autoNow;
 		autoFrames++;
 		if (autoTime < 0.25) return;
 
