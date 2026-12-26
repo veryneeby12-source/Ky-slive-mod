@@ -86,13 +86,9 @@ class FreeplaySongData extends SngCapsuleData
 		}
         var fileSngName = Paths.formatToSongPath(getNativeSongId());
 		var sngDataPath = Paths.getPath("data/" + fileSngName);
-		if (allowErect && !hasErectSong())
-		{
-			//? nvm. it clutters logs a lot for no reason
-			//trace('$songName is missing variant in $sngDataPath');
-			this.songDifficulties.remove("erect");
-			this.songDifficulties.remove("nightmare");
-		}
+		this.songDifficulties.remove("erect");
+		this.songDifficulties.remove("nightmare");
+		if (this.songDifficulties.length == 0) this.songDifficulties = ["normal"];
 		if (!this.songDifficulties.contains(currentDifficulty))
 		{
 			@:bypassAccessor
