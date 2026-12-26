@@ -105,6 +105,7 @@ class StoryModeHooks
 
             Song.loadFromJson(PlayState.storyPlaylist[0].toLowerCase() + diffic, false, PlayState.storyPlaylist[0].toLowerCase());
             PlayState.campaignScore = 0;
+            PlayState.weekInvalid = false;
             PlayState.campaignMisses = 0;
 			return true;
         }
