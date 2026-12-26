@@ -46,6 +46,12 @@ class Difficulty
 				list = diffs;
 		}
 		else resetList();
+
+		list = list.filter(function(diff:String) {
+			var name = diff.toLowerCase();
+			return name != 'erect' && name != 'nightmare';
+		});
+		if (list.length == 0) resetList();
 	}
 
 	inline public static function resetList()

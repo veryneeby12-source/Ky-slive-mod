@@ -172,7 +172,16 @@ class WeekData {
 		}
 
 		if(rawJson != null && rawJson.length > 0) {
-			return cast tjson.TJSON.parse(rawJson);
+			var week:WeekFile = cast tjson.TJSON.parse(rawJson);
+			// hanya lagu base: buang Erect dan Pico Mix
+			if (week != null && week.songs != null) {
+				week.songs = week.songs.filter(function(song:Dynamic) {
+					var name:String = Paths.formatToSongPath(song[0]);
+					return !name.endsWith('-erect') && !name.endsWith('(pico-mix)');
+				});
+				if (week.songs.length == 0) return null;
+			}
+			return week;
 		}
 		return null;
 	}
