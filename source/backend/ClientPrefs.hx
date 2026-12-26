@@ -36,6 +36,11 @@ import states.InitState;
 	public var previewRender:Bool = false;
 
 	// Optimize Settings
+	public var turboMode:String = 'Off';
+	public var autoNoteLimit:String = 'Off';
+	public var hideStage:Bool = false;
+	public var spawnDistance:Int = 100;
+	public var turboBackup:Map<String, Dynamic> = []; // settingan asli sebelum Turbo
 	public var openDoor:String = "!";
 	public var showNotes:Bool = true;
 	public var showAfter:Bool = true;
@@ -312,6 +317,44 @@ class ClientPrefs {
 		defaultKeys = keyBinds.copy();
 		defaultButtons = gamepadBinds.copy();
 		defaultMobileBinds = mobileBinds.copy();
+	}
+
+	// Preset untuk main normal: hanya efek visual, gameplay/skip note tidak disentuh
+	public static function applyTurbo() {
+		// Kembalikan settingan asli dulu supaya pindah level tidak menumpuk
+		for (key => value in data.turboBackup)
+			Reflect.setField(data, key, value);
+		data.turboBackup = new Map<String, Dynamic>();
+
+		if (data.turboMode == 'Off') return;
+
+		var preset:Map<String, Dynamic> = [
+			'shaders' => false,
+			'splashOpponent' => false,
+			'holdSplashAlpha' => 0.0,
+			'comboStacking' => false,
+			'scoreZoom' => false
+		];
+		if (data.turboMode == 'Gila' || data.turboMode == 'Brutal') {
+			preset.set('lowQuality', true);
+			preset.set('antialiasing', false);
+			preset.set('splashAlpha', 0.0);
+			preset.set('camZooms', false);
+			preset.set('showRating', false);
+			preset.set('showComboNum', false);
+		}
+		if (data.turboMode == 'Brutal') {
+			preset.set('noteShaders', false);
+			preset.set('strumAnim', false);
+			preset.set('holdAnim', false);
+			preset.set('showCombo', false);
+			preset.set('flashing', false);
+			preset.set('cacheOnGPU', true);
+		}
+		for (key => value in preset) {
+			data.turboBackup.set(key, Reflect.field(data, key));
+			Reflect.setField(data, key, value);
+		}
 	}
 
 	public static function saveSettings() {
