@@ -106,6 +106,13 @@ class BaseGameSubState extends BaseOptionsMenu {
 			'vsliceForceNewTag',
 			BOOL);
 		addOption(option);
+		#if MODS_ALLOWED
+		var option:Option = new Option('Hide Original Songs',
+			'If enabled, Freeplay and Story Mode only show songs from mods.',
+			'hideBaseSongs',
+			BOOL);
+		addOption(option);
+		#end
         super();
     }
 
