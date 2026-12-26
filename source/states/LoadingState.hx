@@ -48,6 +48,7 @@ class LoadingState extends MusicBeatState
 
 	static var originalBitmapKeys:Map<String, String> = [];
 	static var requestedBitmaps:Map<String, BitmapData> = [];
+	static var pendingAstc:Array<String> = []; // uploaded later on the main thread
 	static var mutex:Mutex;
 	static var threadPool:FixedThreadPool = null;
 
@@ -422,6 +423,12 @@ class LoadingState extends MusicBeatState
 		}
 		requestedBitmaps.clear();
 		originalBitmapKeys.clear();
+		#if ATSC_SUPPORT
+		if (mutex != null) mutex.acquire();
+		var queued = pendingAstc.splice(0, pendingAstc.length);
+		if (mutex != null) mutex.release();
+		for (key in queued) Paths.cacheBitmap(key);
+		#end
 		// trace('we checked if loaded');
 		return (loaded >= loadMax && initialThreadCompleted);
 	}
@@ -483,6 +490,9 @@ class LoadingState extends MusicBeatState
 	static var dontPreloadDefaultVoices:Bool = false;
 	static function _startPool()
 	{
+		#if ATSC_SUPPORT
+		backend.ASTCLoader.isSupported(); // cache the GL query on the main thread
+		#end
 		threadPool = new FixedThreadPool( ClientPrefs.data.cacheOnCPU ?  #if cpp getCPUThreadsCount() #else 4 #end : 1);
 	}
 
@@ -872,8 +882,15 @@ class LoadingState extends MusicBeatState
 				var file:String = Paths.getPath(requestKey, IMAGE);
 
 				#if ATSC_SUPPORT
-				var atscFile:String = Paths.getPath(baseReqKey+'.astc', IMAGE);
-				bitmap = NativeFileSystem.getBitmap(atscFile);
+				var astcFile:String = Paths.getPath(haxe.io.Path.withoutExtension(requestKey) + '.astc', IMAGE);
+				if (backend.ASTCLoader.isSupported() && NativeFileSystem.exists(astcFile))
+				{
+					// No GL calls on worker threads: only queue the key here
+					mutex.acquire();
+					pendingAstc.push(requestKey);
+					mutex.release();
+					return new BitmapData(1, 1); // placeholder, marks success
+				}
 				#end
 
 				if(bitmap == null)
