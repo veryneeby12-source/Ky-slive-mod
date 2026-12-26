@@ -131,6 +131,8 @@ xsi:schemaLocation="http://lime.openfl.org/project/1.0.4 http://lime.openfl.org/
 
 	<classpath name="source" />
 	<java if="android" path="source/mobile/external/android/java" />
+	<!-- Adds FFmpeg to the APK (for MPEG video rendering) -->
+	<template path="setup/android/build.gradle" rename="app/build.gradle" if="android" />
 
 	<!-- __________________________ Game Assets & Etc. __________________________ -->
 
