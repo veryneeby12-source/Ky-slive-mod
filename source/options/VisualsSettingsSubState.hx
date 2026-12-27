@@ -61,10 +61,10 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		var noteSkins:Array<String> = Mods.mergeAllTextsNamed('images/noteSkins/list.txt');
 		if(noteSkins.length > 0)
 		{
-			if(!noteSkins.contains(ClientPrefs.data.noteSkin))
+			if(ClientPrefs.data.noteSkin != 'Default' && !noteSkins.contains(ClientPrefs.data.noteSkin))
 				ClientPrefs.data.noteSkin = ClientPrefs.defaultData.noteSkin; //Reset to default if saved noteskin couldnt be found
 
-			noteSkins.insert(0, ClientPrefs.defaultData.noteSkin); //Default skin always comes first
+			noteSkins.insert(0, 'Default'); //Default skin always comes first
 			var option:Option = new Option('Note Skins:',
 				"Select your preferred Note skin.",
 				'noteSkin',

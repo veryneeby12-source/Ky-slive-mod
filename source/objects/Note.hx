@@ -429,7 +429,8 @@ class Note extends FlxSprite
 	public static function getNoteSkinPostfix()
 	{
 		skin = '';
-		if(ClientPrefs.data.noteSkin != ClientPrefs.defaultData.noteSkin)
+		// 'Default' = NOTE_assets polos, selain itu pakai file skin-nya
+		if(ClientPrefs.data.noteSkin != 'Default')
 			skin = '-' + ClientPrefs.data.noteSkin.trim().toLowerCase().replace(' ', '_');
 		return skin;
 	}
