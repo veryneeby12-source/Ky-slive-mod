@@ -104,6 +104,12 @@ class Note extends FlxSprite
 	public var wasGoodHit:Bool = false;
 	public var missed:Bool = false;
 
+	// dipakai NaturalBot
+	public var botPlanned:Bool = false;
+	public var botMiss:Bool = false;
+	public var botWrong:Bool = false;
+	public var botTime:Float = 0;
+
 	public var ignoreNote:Bool = false;
 	public var hitByOpponent:Bool = false;
 	public var noteWasHit:Bool = false;
@@ -593,6 +599,7 @@ class Note extends FlxSprite
 
 	public function recycleNote(target:CastNote) {
 		wasGoodHit = hitByOpponent = tooLate = false;
+		botPlanned = botMiss = botWrong = false;
 		canBeHit = missed = flipY = false; // Don't make an update call of this for the note group
 		exists = true;
 
