@@ -266,11 +266,11 @@ class PlayState extends MusicBeatState
 	public var naturalBot:Bool = false;
 	// Play mode: normal / opponent / both
 	public var playMode:String = 'normal';
-	// selisih timing tiap hit (ms, positif = kecepetan) buat grafik hasil
+	// timing offset of every hit (ms, positive = early) for the results graph
 	var timingLog:Array<Float> = [];
 	var timingShown:Bool = false;
 
-	public var scoreInvalid:Bool = false; // true = score gak disimpan
+	public var scoreInvalid:Bool = false; // true = score is not saved
 	var botInput:Bool = false;
 	var natural:objects.NaturalBot;
 	public var practiceMode:Bool = false;
@@ -292,7 +292,7 @@ class PlayState extends MusicBeatState
 	public var cameraSpeed:Float = 1;
 
 	public var songScore:Float = 0;
-	public var botScore:Float = 0; // cuma tampilan, gak disimpan
+	public var botScore:Float = 0; // display only, not saved
 	public var songHits:Float = 0;
 	public var songMisses:Float = 0;
 	public var scoreTxt:FlxText;
@@ -567,6 +567,9 @@ class PlayState extends MusicBeatState
 
 	public static var canResync:Bool = false;
 	public static var loaded(default, null):Bool = false;
+	// which chart (and play mode) unspawnNotes was built from
+	static var loadedChart:SwagSong = null;
+	static var loadedMode:String = null;
 
 	override public function create()
 	{
@@ -2094,7 +2097,11 @@ class PlayState extends MusicBeatState
 
 		Note.chartArrowSkin = SONG.arrowSkin;
 
-		if (!loaded) {
+		// reload if the cache was cleared or belongs to another chart
+		if (!loaded || unspawnNotes.length == 0 || loadedChart != SONG || loadedMode != playMode) {
+			unspawnNotes = [];
+			loadedChart = SONG;
+			loadedMode = playMode;
 			var sectionsData:Array<SwagSection> = backend.ChartParts.merge(SONG);
 			var daBpm:Float = Conductor.bpm;
 
@@ -2198,10 +2205,10 @@ class PlayState extends MusicBeatState
 					burst = extractSpamData(songNotes);
 					if (burst != null) swagNote.cmpSpam = burst;
 					
-					// opponent: sisi dibalik. both: semua note jadi punya pemain
+					// opponent: sides are swapped. both: every note belongs to the player
 					var mustHit:Bool = playMode == 'both' || (playMode == 'opponent' ? !gottaHitNote : gottaHitNote);
 					swagNote.noteData |= mustHit ? 1<<8 : 0; // mustHit
-					swagNote.noteData |= gottaHitNote ? 0 : 1<<16; // yang nyanyi dad
+					swagNote.noteData |= gottaHitNote ? 0 : 1<<16; // sung by dad
 					swagNote.noteData |= (section.gfSection && (gfSide ? gottaHitNote : !gottaHitNote)) || songNotes[3] == 'GF Sing' || songNotes[3] == 4 ? 1<<11 : 0; // gfNote
 					swagNote.noteData |= (section.altAnim || (songNotes[3] == 'Alt Animation' || songNotes[3] == 1)) ? 1<<12 : 0; // altAnim
 					swagNote.noteData |= (songNotes[3] == 'No Animation' || songNotes[3] == 5) ? 1<<13 : 0; // noAnimation & noMissAnimaiton
@@ -2268,7 +2275,7 @@ class PlayState extends MusicBeatState
 				}
 			}
 		
-			unspawnNotes.resize(notes); // buang slot kosong dari ghost note
+			unspawnNotes.resize(notes); // remove empty slots left by ghost notes
 			Eseq.pln('Merging Notes...');
 			for (usn in unspawnSustainNotes)
 				unspawnNotes.push(usn);
@@ -2291,7 +2298,7 @@ class PlayState extends MusicBeatState
 		Eseq.pln('Ready to PLAY!');
 	}
 
-	// Play Both Sides: dua note di lane & waktu yang sama cukup dipencet sekali
+	// Play Both Sides: two notes on the same lane and time only need one press
 	function removeStackedNotes():Void
 	{
 		var last:Array<Float> = [for (i in 0...8) -1000000.0];
@@ -3358,7 +3365,7 @@ class PlayState extends MusicBeatState
 		autoTime = 0;
 		autoFrames = 0;
 
-		// turun cepat saat berat, naik pelan saat lancar
+		// drops fast when heavy, rises slowly when smooth
 		if (fps < autoTarget * 0.85)
 			limitNotes = Std.int(Math.max(Math.min(64, autoMax), Math.min(limitNotes, notes.countLiving()) * 0.8));
 		else if (fps > autoTarget * 0.95)
@@ -4062,7 +4069,7 @@ class PlayState extends MusicBeatState
 						if (bfVocal) vocals.stop();
 						if (opVocal) opponentVocals.stop();
 						FlxG.sound.music.stop();
-						camGame.visible = true; // layar game over ada di camGame
+						camGame.visible = true; // the game over screen lives in camGame
 						openSubState(new GameOverSubstate(boyfriend));
 						gameOverTimer = null;
 					});
@@ -4072,7 +4079,7 @@ class PlayState extends MusicBeatState
 					if (bfVocal) vocals.stop();
 					if (opVocal) opponentVocals.stop();
 					FlxG.sound.music.stop();
-					camGame.visible = true; // layar game over ada di camGame
+					camGame.visible = true; // the game over screen lives in camGame
 					openSubState(new GameOverSubstate(boyfriend));
 				}
 
@@ -4964,7 +4971,7 @@ class PlayState extends MusicBeatState
 	var score:Float;
 	var daRating:Rating;
 
-	// rata-rata timing pencetan, buat Debug HUD
+	// average hit timing, for the Debug HUD
 	var timingSum:Float = 0;
 	var timingCount:Float = 0;
 
