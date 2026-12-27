@@ -69,7 +69,7 @@ class IntroSubstate extends MusicBeatSubstate
 		if (FlxG.sound.music == null || !FlxG.sound.music.playing) return;
 
 		var beat:Int = Math.floor(FlxG.sound.music.time / (60000 / Conductor.bpm));
-		while (shownBeat < beat && shownBeat < 20)
+		while (shownBeat < beat && shownBeat < 16)
 			showBeat(++shownBeat); // beats skipped due to lag are still run
 	}
 
@@ -103,14 +103,10 @@ class IntroSubstate extends MusicBeatSubstate
 			// bar 4
 			case 12:
 				deleteCoolText();
-				createCoolText(['okay thats it']);
-			// bar 5
-			case 16:
-				deleteCoolText();
 				addMoreText('Friday');
-			case 17:
+			case 13:
 				addMoreText('Night');
-			case 18:
+			case 14:
 				addMoreText('Funkin');
 		}
 	}
