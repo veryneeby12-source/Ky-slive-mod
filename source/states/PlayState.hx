@@ -269,6 +269,7 @@ class PlayState extends MusicBeatState
 	// timing offset of every hit (ms, positive = early) for the results graph
 	var timingLog:Array<Float> = [];
 	var timingShown:Bool = false;
+	var skillReportShown:Bool = false;
 
 	public var scoreInvalid:Bool = false; // true = score is not saved
 	var botInput:Bool = false;
@@ -4654,6 +4655,16 @@ class PlayState extends MusicBeatState
 
 	public function endSong():Bool
 	{
+		if (!skillReportShown && naturalBot && ClientPrefs.getGameplaySetting('botplaytype') == 'skill issue')
+		{
+			skillReportShown = endingSong = true;
+			canPause = false;
+			persistentUpdate = false;
+			persistentDraw = true;
+			openSubState(new substates.SkillIssueSubstate(songMisses, camOther, () -> { endSong(); }));
+			return false;
+		}
+
 		if (ClientPrefs.data.showTimingGraph && !timingShown && timingLog.length > 0)
 		{
 			timingShown = endingSong = true;
