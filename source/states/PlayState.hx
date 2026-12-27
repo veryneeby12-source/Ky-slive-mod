@@ -615,6 +615,7 @@ class PlayState extends MusicBeatState
 
 	public static var canResync:Bool = false;
 	public static var loaded(default, null):Bool = false;
+	static var loadedPlayMode:String = 'normal';
 
 	override public function create()
 	{
@@ -2145,7 +2146,8 @@ class PlayState extends MusicBeatState
 
 		Note.chartArrowSkin = SONG.arrowSkin;
 
-		if (!loaded) {
+		// reload if the notes were cleared (exit to menu) or Play Mode changed
+		if (!loaded || unspawnNotes.length == 0 || loadedPlayMode != playMode) {
 			var sectionsData:Array<SwagSection> = backend.ChartParts.merge(SONG);
 			var daBpm:Float = Conductor.bpm;
 
@@ -2338,6 +2340,7 @@ class PlayState extends MusicBeatState
 			for (i in 0...event[1].length)
 				makeEvent(event, i);
 
+		loadedPlayMode = playMode;
 		generatedMusic = loaded = true;
 		Eseq.pln('Ready to PLAY!');
 	}
