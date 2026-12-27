@@ -894,6 +894,13 @@ class PlayState extends MusicBeatState
 			add(visualizer);
 		}
 
+		if (ClientPrefs.data.showDebugHUD && !ClientPrefs.data.hideHud)
+		{
+			var debugHUD = new objects.DebugHUD(this);
+			debugHUD.cameras = [camHUD];
+			add(debugHUD);
+		}
+
 		if (ClientPrefs.data.randomText && FlxG.random.bool(ClientPrefs.data.randomChance * 100) && !ffmpegMode){
 			if (!naturalBot) botplayTxt.text = FlxG.random.getObject(freeBotplayTxt);
 		}

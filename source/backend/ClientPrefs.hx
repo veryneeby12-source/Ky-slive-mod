@@ -94,6 +94,7 @@ import states.InitState;
 	public var scoreStyle:String = 'Psych Engine';
 	public var showMS:Bool = false;
 	public var showVisualizer:Bool = true;
+	public var showDebugHUD:Bool = false;
 	public var ezSpam:Bool = false;
 	public var flashing:Bool = false;
 	public var camZooms:Bool = false;
