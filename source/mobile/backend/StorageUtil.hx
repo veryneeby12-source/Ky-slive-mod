@@ -134,7 +134,7 @@ enum abstract StorageType(String) from String to String
 {
 	final forcedPath = '/storage/emulated/0/';
 	final packageNameLocal = 'com.hrek.hexex.hslice1';
-	final fileLocal = 'H-Slice';
+	final fileLocal = 'My-Slice';
 
 	var INTERNAL = "INTERNAL";
 	var EXTERNAL = "EXTERNAL";
