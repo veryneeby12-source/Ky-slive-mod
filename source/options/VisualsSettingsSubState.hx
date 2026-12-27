@@ -212,6 +212,12 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 		var option:Option = new Option('Debug HUD', "Song, note and frame info on the left.", 'showDebugHUD', BOOL);
 		addOption(option);
 
+		var option:Option = new Option('Timing Graph', "Show your hit timing after a song.", 'showTimingGraph', BOOL);
+		addOption(option);
+
+		var option:Option = new Option('Stream Long Songs', "Decodes mod song audio while playing. Saves RAM on long songs.", 'streamSongs', BOOL);
+		addOption(option);
+
 		var option:Option = new Option('Audio Visualizer', "Music spectrum at the top right.", 'showVisualizer', BOOL);
 		addOption(option);
 

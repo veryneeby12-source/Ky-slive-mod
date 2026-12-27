@@ -95,6 +95,8 @@ import states.InitState;
 	public var showMS:Bool = false;
 	public var showVisualizer:Bool = true;
 	public var showDebugHUD:Bool = false;
+	public var showTimingGraph:Bool = true;
+	public var streamSongs:Bool = false;
 	public var ezSpam:Bool = false;
 	public var flashing:Bool = false;
 	public var camZooms:Bool = false;
@@ -203,6 +205,7 @@ import states.InitState;
 		'practice' => false,
 		'botplay' => true,
 		'botplaytype' => 'normal',
+		'playmode' => 'normal',
 		'opponentplay' => false
 	];
 

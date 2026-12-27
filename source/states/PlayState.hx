@@ -264,6 +264,12 @@ class PlayState extends MusicBeatState
 	public var instacrashOnMiss:Bool = false;
 	public var cpuControlled:Bool = false;
 	public var naturalBot:Bool = false;
+	// Play mode: normal / opponent / both
+	public var playMode:String = 'normal';
+	// selisih timing tiap hit (ms, positif = kecepetan) buat grafik hasil
+	var timingLog:Array<Float> = [];
+	var timingShown:Bool = false;
+
 	public var scoreInvalid:Bool = false; // true = score gak disimpan
 	var botInput:Bool = false;
 	var natural:objects.NaturalBot;
@@ -614,6 +620,8 @@ class PlayState extends MusicBeatState
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay') || ffmpegMode || !showNotes;
 		natural = new objects.NaturalBot(this);
+		playMode = ClientPrefs.getGameplaySetting('playmode');
+		if (playMode != 'normal') scoreInvalid = true;
 		if (ClientPrefs.getGameplaySetting('botplay') && ClientPrefs.getGameplaySetting('botplaytype') == 'natural'
 			&& !ffmpegMode && showNotes)
 		{
@@ -2087,7 +2095,7 @@ class PlayState extends MusicBeatState
 		Note.chartArrowSkin = SONG.arrowSkin;
 
 		if (!loaded) {
-			var sectionsData:Array<SwagSection> = SONG.notes;
+			var sectionsData:Array<SwagSection> = backend.ChartParts.merge(SONG);
 			var daBpm:Float = Conductor.bpm;
 
 			var cnt:Int = 0;
@@ -2190,7 +2198,10 @@ class PlayState extends MusicBeatState
 					burst = extractSpamData(songNotes);
 					if (burst != null) swagNote.cmpSpam = burst;
 					
-					swagNote.noteData |= gottaHitNote ? 1<<8 : 0; // mustHit
+					// opponent: sisi dibalik. both: semua note jadi punya pemain
+					var mustHit:Bool = playMode == 'both' || (playMode == 'opponent' ? !gottaHitNote : gottaHitNote);
+					swagNote.noteData |= mustHit ? 1<<8 : 0; // mustHit
+					swagNote.noteData |= gottaHitNote ? 0 : 1<<16; // yang nyanyi dad
 					swagNote.noteData |= (section.gfSection && (gfSide ? gottaHitNote : !gottaHitNote)) || songNotes[3] == 'GF Sing' || songNotes[3] == 4 ? 1<<11 : 0; // gfNote
 					swagNote.noteData |= (section.altAnim || (songNotes[3] == 'Alt Animation' || songNotes[3] == 1)) ? 1<<12 : 0; // altAnim
 					swagNote.noteData |= (songNotes[3] == 'No Animation' || songNotes[3] == 5) ? 1<<13 : 0; // noAnimation & noMissAnimaiton
@@ -2266,6 +2277,7 @@ class PlayState extends MusicBeatState
 
 			Eseq.pln('Sorting Notes...');
 			ArraySort.sort(unspawnNotes, sortByTime);
+			if (playMode == 'both') removeStackedNotes();
 		} else {
 			trace("Chart loading has been skipped since unspawnNotes is already in the memory!");
 		}
@@ -2277,6 +2289,22 @@ class PlayState extends MusicBeatState
 
 		generatedMusic = loaded = true;
 		Eseq.pln('Ready to PLAY!');
+	}
+
+	// Play Both Sides: dua note di lane & waktu yang sama cukup dipencet sekali
+	function removeStackedNotes():Void
+	{
+		var last:Array<Float> = [for (i in 0...8) -1000000.0];
+		var keep:Int = 0;
+		for (i in 0...unspawnNotes.length)
+		{
+			var n = unspawnNotes[i];
+			var key:Int = (n.noteData & 3) + ((n.noteData & (1<<9)) != 0 ? 4 : 0);
+			if (n.strumTime - last[key] < 1.5) continue;
+			last[key] = n.strumTime;
+			unspawnNotes[keep++] = n;
+		}
+		unspawnNotes.resize(keep);
 	}
 
 	// called only once per different event (Used for precaching)
@@ -3784,8 +3812,8 @@ class PlayState extends MusicBeatState
 	private function doAnim(objectNote:Note, mustHit:Bool = false) {
 		isNullNote = objectNote == null;
 		
-		if (isNullNote) char = mustHit ? boyfriend : dad;
-		else char = objectNote.gfNote ? gf : objectNote.mustPress ? boyfriend : dad;
+		if (isNullNote) char = (mustHit != (playMode == 'opponent')) ? boyfriend : dad;
+		else char = objectNote.gfNote ? gf : objectNote.dadSide ? dad : boyfriend;
 		
 		animTarget = if (char == dad) 0;
 				else if (char == boyfriend) 1;
@@ -4570,8 +4598,18 @@ class PlayState extends MusicBeatState
 
 	public var transitioning = false;
 
-	public function endSong()
+	public function endSong():Bool
 	{
+		if (ClientPrefs.data.showTimingGraph && !timingShown && timingLog.length > 0)
+		{
+			timingShown = endingSong = true;
+			canPause = false;
+			persistentUpdate = false;
+			persistentDraw = true;
+			openSubState(new substates.TimingGraphSubstate(timingLog, camOther, () -> { endSong(); }));
+			return false;
+		}
+
 		#if TOUCH_CONTROLS_ALLOWED
 		hitbox.visible = #if !android touchPad.visible = #end false;
 		#end
@@ -4926,6 +4964,10 @@ class PlayState extends MusicBeatState
 	var score:Float;
 	var daRating:Rating;
 
+	// rata-rata timing pencetan, buat Debug HUD
+	var timingSum:Float = 0;
+	var timingCount:Float = 0;
+
 	inline private function addScore(note:Note = null):Void
 	{
 		if (note == null) return;
@@ -4935,6 +4977,11 @@ class PlayState extends MusicBeatState
 			var ms:Float = (note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset) / playbackRate;
 			msTxt.text = CoolUtil.floorDecimal(ms, 2) + ' ms';
 			msTxt.alpha = 1;
+		}
+		if (!cpuControlled)
+		{
+			timingSum += (note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset) / playbackRate;
+			timingCount++;
 		}
 		if (!cpuControlled && bfVocal) vocals.volume = ClientPrefs.data.bgmVolume;
 
@@ -5483,6 +5530,9 @@ class PlayState extends MusicBeatState
 		if (songName != 'tutorial')
 			camZooming = true;
 		note.wasGoodHit = true;
+
+		if (!cpuControlled && !note.isSustainNote && !note.hitCausesMiss && timingLog.length < 20000)
+			timingLog.push((note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset) / playbackRate);
 
 		if (bfHit && note.sustainLength > 0) bfHit = false;
 		

@@ -136,6 +136,7 @@ class Note extends FlxSprite
 
 	public var animSuffix:String = '';
 	public var gfNote:Bool = false;
+	public var dadSide:Bool = false; // animasi dimainin dad
 	public var earlyHitMult:Float = 1;
 	public var lateHitMult:Float = 1;
 	public var lowPriority:Bool = false;
@@ -611,6 +612,7 @@ class Note extends FlxSprite
 		mustPress = toBool(target.noteData & (1<<8));						 // mustHit
 		isSustainNote = toBool(target.noteData & (1<<9));					 // isHold
 		isSustainEnds = toBool(target.noteData & (1<<10));					 // isHoldEnd
+		dadSide = toBool(target.noteData & (1<<16));
 		gfNote = toBool(target.noteData & (1<<11));							 // gfNote
 		animSuffix = toBool(target.noteData & (1<<12)) ? "-alt" : "";		 // altAnim
 		noAnimation = noMissAnimation = toBool(target.noteData & (1<<13));	 // noAnim

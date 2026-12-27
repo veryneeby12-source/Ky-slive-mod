@@ -50,7 +50,16 @@ class DebugHUD extends FlxText
 			+ 'Notes: ${number(game.opCombo)} / ${number(game.combo)}\n'
 			+ 'Rendered: ${number(game.shownCnt)} (peak ${number(peak)})\n'
 			+ 'Skipped: ${number(game.skipTotalCnt)}\n'
-			+ 'FrameTime: ${CoolUtil.floorDecimal(frameMs, 2)} ms';
+			+ 'FrameTime: ${CoolUtil.floorDecimal(frameMs, 2)} ms\n'
+			+ 'AvgTiming: ${averageTiming()}';
+	}
+
+	// positif = kecepetan, negatif = telat
+	function averageTiming():String
+	{
+		if (game.timingCount == 0) return '-';
+		var avg:Float = game.timingSum / game.timingCount;
+		return CoolUtil.floorDecimal(Math.abs(avg), 1) + (avg >= 0 ? ' ms early' : ' ms late');
 	}
 
 	static function time(ms:Float):String
