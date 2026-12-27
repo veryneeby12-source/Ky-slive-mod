@@ -65,6 +65,7 @@ class FreeplayState extends MusicBeatState
 
 	var bottomString:String;
 	var bottomText:FlxText;
+	var searchBtn:FlxText;
 	var bottomBG:FlxSprite;
 
 	var player:MusicPlayer;
@@ -202,6 +203,13 @@ class FreeplayState extends MusicBeatState
 		bottomText.antialiasing = ClientPrefs.data.antialiasing;
 		bottomText.visible = false;
 		add(bottomText);
+
+		searchBtn = new FlxText(10, 10, 0, ' CARI LAGU ', 32);
+		searchBtn.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE);
+		searchBtn.textField.background = true;
+		searchBtn.textField.backgroundColor = 0x000000;
+		searchBtn.scrollFactor.set();
+		add(searchBtn);
 		
 		player = new MusicPlayer(this);
 		add(player);
@@ -231,6 +239,19 @@ class FreeplayState extends MusicBeatState
 		removeTouchPad();
 		addTouchPad('LEFT_FULL', 'A_B_X_Y_P');
 		#end
+	}
+
+	function openSearch():Void
+	{
+		persistentUpdate = false;
+		#if TOUCH_CONTROLS_ALLOWED
+		removeTouchPad();
+		#end
+		openSubState(new substates.SongSearchSubstate([for (song in songs) song.name], index ->
+		{
+			curSelected = index;
+			lerpSelected = index;
+		}));
 	}
 
 	function loadSong(index:Int) {
@@ -334,6 +355,14 @@ class FreeplayState extends MusicBeatState
 
 		ratingFormat = CoolUtil.floatToStringPrecision(lerpRating * 100, 2);
 		shiftMult = FlxG.keys.pressed.SHIFT ? 3 : 1;
+
+		if (!player.playingMusic && songs.length > 0 && FlxG.mouse.justPressed && FlxG.mouse.overlaps(searchBtn))
+		{
+			openSearch();
+			updateTexts(elapsed);
+			super.update(elapsed);
+			return;
+		}
 
 		if (!player.playingMusic)
 		{
