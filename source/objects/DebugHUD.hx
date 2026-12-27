@@ -14,7 +14,7 @@ class DebugHUD extends FlxText
 
 	var game:PlayState;
 	var timer:Float = INTERVAL;
-	var frames:Int = 0;
+	var frameCount:Int = 0;
 	var peak:Float = 0;
 
 	public function new(game:PlayState)
@@ -30,13 +30,13 @@ class DebugHUD extends FlxText
 	{
 		super.update(elapsed);
 		timer += elapsed;
-		frames++;
+		frameCount++;
 		if (game.shownCnt > peak) peak = game.shownCnt;
 		if (timer < INTERVAL) return;
 
-		var frameMs:Float = timer / frames * 1000;
+		var frameMs:Float = timer / frameCount * 1000;
 		timer = 0;
-		frames = 0;
+		frameCount = 0;
 
 		var pos:Float = Math.max(0, Conductor.songPosition);
 		var len:Float = Math.max(1, game.songLength);
