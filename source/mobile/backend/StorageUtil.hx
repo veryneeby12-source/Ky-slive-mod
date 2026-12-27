@@ -133,7 +133,7 @@ class StorageUtil
 enum abstract StorageType(String) from String to String
 {
 	final forcedPath = '/storage/emulated/0/';
-	final packageNameLocal = 'com.hrek.hexex.hslice1';
+	final packageNameLocal = 'com.myslice.engine';
 	final fileLocal = 'My-Slice';
 
 	var INTERNAL = "INTERNAL";
@@ -148,7 +148,7 @@ enum abstract StorageType(String) from String to String
 					final INTERNAL = AndroidContext.getExternalFilesDir();
 					INTERNAL;
 				case "EXTERNAL": 
-					final EXTERNAL = AndroidEnvironment.getExternalStorageDirectory() + '/.' + lime.app.Application.current.meta.get('file');
+					final EXTERNAL = AndroidEnvironment.getExternalStorageDirectory() + '/.' + fileLocal;
 					EXTERNAL;
 				default: StorageUtil.getExternalDirectory(str) + '.' + fileLocal;
 			}
