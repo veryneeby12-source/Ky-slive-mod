@@ -209,6 +209,8 @@ class FreeplayState extends MusicBeatState
 		searchBtn.textField.background = true;
 		searchBtn.textField.backgroundColor = 0x000000;
 		searchBtn.scrollFactor.set();
+		// top right, just below the Personal Best box (72px tall)
+		searchBtn.setPosition(FlxG.width - searchBtn.width - 6, 80);
 		add(searchBtn);
 		
 		player = new MusicPlayer(this);
