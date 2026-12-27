@@ -197,6 +197,21 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 			]);
 		addOption(option);
 		
+		var option:Option = new Option('Time Bar Style:', "Pick the Time Bar look.", 'timeBarStyle', STRING,
+			['Vanilla', 'Kade Engine', 'Leather Engine', 'JS Engine', 'Dave Engine', 'Doki Doki+']);
+		addOption(option);
+
+		var option:Option = new Option('Health Bar Style:', "Pick the Health Bar look.", 'healthBarStyle', STRING,
+			['Vanilla', 'Dave Engine', 'Doki Doki+']);
+		addOption(option);
+
+		var option:Option = new Option('Score Text Style:', "Pick the score text look.", 'scoreStyle', STRING,
+			['Psych Engine', 'Kade Engine', 'Forever Engine', 'Leather Engine', 'JS Engine']);
+		addOption(option);
+
+		var option:Option = new Option('Show MS Popup', "Shows your hit timing in milliseconds.", 'showMS', BOOL);
+		addOption(option);
+
 		var option:Option = new Option('Time Bar:',
 			"What should the Time Bar display?",
 			'timeBarType',
