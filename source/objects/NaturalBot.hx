@@ -53,6 +53,24 @@ class NaturalBot
 
 				var lane:Int = n.noteData;
 
+				// "skill issue": never hits anything, often presses the wrong key
+				if (ClientPrefs.getGameplaySetting('botplaytype') == 'skill issue')
+				{
+					if (n.isSustainNote) return;
+					if (!n.botPlanned)
+					{
+						n.botPlanned = true;
+						n.botWrong = FlxG.random.bool(75);
+						n.botTime = n.strumTime + FlxG.random.float(-100, 100) * game.playbackRate;
+					}
+					if (n.botWrong && n.canBeHit && now >= n.botTime)
+					{
+						n.botWrong = false;
+						pressWrong(lane, busy, now);
+					}
+					return;
+				}
+
 				if (n.isSustainNote) // hold note: keep holding
 				{
 					if (n.canBeHit && n.strumTime <= now)
