@@ -3,19 +3,19 @@ package objects;
 import states.PlayState;
 
 /**
- * Botplay "natural": main lewat jalur pemain asli, jadi score, rating,
- * dan misses dihitung beneran. Bisa telat/kecepetan, kadang miss,
- * kadang salah pencet.
+ * Botplay "natural": plays through the real player input path, so score, ratings,
+ * and misses are actually counted. It can hit early/late, sometimes misses,
+ * and sometimes presses the wrong key.
  */
 @:access(states.PlayState)
 class NaturalBot
 {
-	// ===== SETELAN, silakan diubah =====
-	static inline var MISS_CHANCE:Float = 0.012;  // 0.012 = 1.2% note dilewatin
-	static inline var WRONG_CHANCE:Float = 0.008; // 0.8% salah pencet
-	static inline var TIMING_SPREAD:Float = 22;   // ms, makin gede makin sering Good/Bad
-	static inline var FAST_GAP:Float = 120;       // note serapat ini = peluang salah 2x
-	static inline var MISS_COOLDOWN:Int = 8;      // jarak minimal antar kesalahan (note)
+	// ===== SETTINGS, feel free to change =====
+	static inline var MISS_CHANCE:Float = 0.012;  // 0.012 = 1.2% of notes are skipped
+	static inline var WRONG_CHANCE:Float = 0.008; // 0.8% chance of a wrong press
+	static inline var TIMING_SPREAD:Float = 22;   // ms, higher = more Good/Bad ratings
+	static inline var FAST_GAP:Float = 120;       // notes this close together = 2x mistake chance
+	static inline var MISS_COOLDOWN:Int = 8;      // minimum gap between mistakes (notes)
 
 	var game:PlayState;
 	var releaseAt:Array<Float> = [-1, -1, -1, -1];
@@ -30,7 +30,7 @@ class NaturalBot
 	{
 		var now:Float = Conductor.songPosition;
 		var held:Int = 0;
-		var busy:Int = 0; // lane yang lagi ada note dalam jangkauan
+		var busy:Int = 0; // lanes that currently have a note in range
 		game.pressHit = 0;
 
 		if (game.startedCountdown && !game.boyfriend.stunned && game.generatedMusic)
@@ -43,7 +43,7 @@ class NaturalBot
 				if (!n.mustPress || n.wasGoodHit || n.tooLate || n.missed || game.strumsBlocked[n.noteData] == true)
 					return;
 
-				// Hurt note dkk: dihindari, gak dihitung miss
+				// Hurt notes etc.: avoided, not counted as a miss
 				if (n.hitCausesMiss || n.ignoreNote)
 				{
 					n.missed = true;
@@ -53,7 +53,7 @@ class NaturalBot
 
 				var lane:Int = n.noteData;
 
-				if (n.isSustainNote) // hold note: tahan terus
+				if (n.isSustainNote) // hold note: keep holding
 				{
 					if (n.canBeHit && n.strumTime <= now)
 					{
@@ -70,7 +70,7 @@ class NaturalBot
 				{
 					n.botWrong = false;
 					pressWrong(lane, busy, now);
-					// separuh sempat benerin, separuh jadi miss
+					// half are corrected in time, half become misses
 					if (FlxG.random.bool(50)) n.botTime = now + FlxG.random.float(50, 90) * game.playbackRate;
 					else n.botMiss = true;
 					return;
@@ -103,7 +103,7 @@ class NaturalBot
 		n.botPlanned = true;
 		var gap:Float = Math.abs(n.strumTime - lastStrum);
 
-		// chord dipencet barengan
+		// chords are pressed together
 		if (gap > 2)
 		{
 			var limit:Float = Conductor.safeZoneOffset * 0.6;
@@ -115,7 +115,7 @@ class NaturalBot
 		lastStrum = n.strumTime;
 		n.botTime = n.strumTime + ClientPrefs.data.ratingOffset + lastOffset;
 
-		// hold note gak pernah sengaja dimiss, biar miss-nya gak beruntun
+		// hold notes are never missed on purpose, so misses do not chain
 		if (++sinceMistake < MISS_COOLDOWN || n.sustainLength > 0) return;
 
 		var mult:Float = gap < FAST_GAP ? 2 : 1;
@@ -132,7 +132,7 @@ class NaturalBot
 		{
 			if ((busy & (1 << other)) != 0 || releaseAt[other] >= 0) continue;
 			game.botInput = true;
-			game.keyPressed(other); // ghost tapping OFF = kena miss
+			game.keyPressed(other); // ghost tapping OFF = counts as a miss
 			game.botInput = false;
 			releaseAt[other] = now + 90;
 			return;

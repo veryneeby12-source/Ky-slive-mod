@@ -3,9 +3,9 @@ package backend;
 import backend.Song;
 
 /**
- * Gabung chart yang dipecah: kalau main chart "lagu-hard.json",
- * file "lagu-hard-part2.json", "-part3.json", dst. di folder yang sama
- * ikut dimuat. SONG asli gak diubah, jadi aman buat chart editor.
+ * Merges split charts: if the main chart is "song-hard.json",
+ * "song-hard-part2.json", "-part3.json", etc. in the same folder
+ * are loaded too. The original SONG is not modified, so the chart editor is safe.
  */
 class ChartParts
 {
@@ -23,7 +23,7 @@ class ChartParts
 			var chart:SwagSong = Song.parseJSON(NativeFileSystem.getContent('$base-part$part.json'), 'part$part');
 			if (chart != null && chart.notes != null && chart.notes.length > 0)
 			{
-				// tiap part mulai lagi dari BPM awal lagu
+				// each part starts again from the initial song BPM
 				var first:SwagSection = chart.notes[0];
 				if (first.changeBPM != true)
 				{

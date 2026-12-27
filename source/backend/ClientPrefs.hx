@@ -329,9 +329,9 @@ class ClientPrefs {
 		defaultMobileBinds = mobileBinds.copy();
 	}
 
-	// Preset untuk main normal: hanya efek visual, gameplay/skip note tidak disentuh
+	// Preset for normal play: visual effects only, gameplay/note skipping is untouched
 	public static function applyTurbo() {
-		// Kembalikan settingan asli dulu supaya pindah level tidak menumpuk
+		// Restore the original settings first so switching levels does not stack
 		for (key => value in data.turboBackup)
 			Reflect.setField(data, key, value);
 		data.turboBackup = new Map<String, Dynamic>();

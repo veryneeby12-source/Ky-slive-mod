@@ -104,7 +104,7 @@ class Note extends FlxSprite
 	public var wasGoodHit:Bool = false;
 	public var missed:Bool = false;
 
-	// dipakai NaturalBot
+	// used by NaturalBot
 	public var botPlanned:Bool = false;
 	public var botMiss:Bool = false;
 	public var botWrong:Bool = false;
@@ -429,7 +429,7 @@ class Note extends FlxSprite
 	public static function getNoteSkinPostfix()
 	{
 		skin = '';
-		// 'Default' = NOTE_assets polos, selain itu pakai file skin-nya
+		// 'Default' = plain NOTE_assets, otherwise use the skin's file
 		if(ClientPrefs.data.noteSkin != 'Default')
 			skin = '-' + ClientPrefs.data.noteSkin.trim().toLowerCase().replace(' ', '_');
 		return skin;

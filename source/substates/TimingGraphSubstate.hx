@@ -2,7 +2,7 @@ package substates;
 
 import openfl.geom.Rectangle;
 
-/** Grafik timing: atas = kecepetan, bawah = telat. */
+/** Timing graph: top = early, bottom = late. */
 class TimingGraphSubstate extends MusicBeatSubstate
 {
 	static inline var W:Int = 600;
@@ -44,7 +44,7 @@ class TimingGraphSubstate extends MusicBeatSubstate
 		title.setFormat(Paths.font("vcr.ttf"), 22, FlxColor.WHITE, CENTER);
 		add(title);
 
-		var hint = new FlxText(0, 520, FlxG.width, 'Atas = kecepetan, bawah = telat. Tap / ENTER buat lanjut.', 20);
+		var hint = new FlxText(0, 520, FlxG.width, 'Top = early, bottom = late. Tap / ENTER to continue.', 20);
 		hint.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, CENTER);
 		add(hint);
 

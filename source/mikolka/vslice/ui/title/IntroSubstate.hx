@@ -60,7 +60,7 @@ class IntroSubstate extends MusicBeatSubstate
 		FlxG.sound.music.fadeIn(4, 0, 0.7 * ClientPrefs.data.bgmVolume);
     }
 
-	// beat diambil langsung dari posisi lagu (102 BPM), 1 bar = 4 beat
+	// the beat is read directly from the song position (102 BPM), 1 bar = 4 beats
 	var shownBeat:Int = -1;
 
 	override function update(elapsed:Float)
@@ -70,7 +70,7 @@ class IntroSubstate extends MusicBeatSubstate
 
 		var beat:Int = Math.floor(FlxG.sound.music.time / (60000 / Conductor.bpm));
 		while (shownBeat < beat && shownBeat < 20)
-			showBeat(++shownBeat); // beat yang kelewat karena lag tetap dijalankan
+			showBeat(++shownBeat); // beats skipped due to lag are still run
 	}
 
 	function showBeat(beat:Int)

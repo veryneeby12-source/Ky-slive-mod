@@ -5,7 +5,7 @@ import mikolka.compatibility.ModsHelper;
 import funkin.vis.dsp.SpectralAnalyzer;
 #end
 
-/** Spectrum musik (instrumental) di pojok kanan atas. */
+/** Music (instrumental) spectrum in the top right corner. */
 class AudioVisualizer extends flixel.group.FlxSpriteGroup
 {
 	static inline var BARS:Int = 40;
@@ -46,7 +46,7 @@ class AudioVisualizer extends flixel.group.FlxSpriteGroup
 	{
 		super.update(elapsed);
 
-		// 30x per detik cukup, biar gak boros pas FPS tinggi
+		// 30 times per second is enough, avoids waste at high FPS
 		timer += elapsed;
 		if (timer < 1 / 30) return;
 		timer = 0;
@@ -62,7 +62,7 @@ class AudioVisualizer extends flixel.group.FlxSpriteGroup
 			return;
 		}
 
-		// channel ganti tiap resume/seek, jadi analyzer dibuat ulang
+		// the channel changes on every resume/seek, so the analyzer is recreated
 		var current:Dynamic = ModsHelper.getSoundChannel(music);
 		if (current != source)
 		{

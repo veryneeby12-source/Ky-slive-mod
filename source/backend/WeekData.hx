@@ -173,7 +173,7 @@ class WeekData {
 
 		if(rawJson != null && rawJson.length > 0) {
 			var week:WeekFile = cast tjson.TJSON.parse(rawJson);
-			// hanya lagu base: buang Erect dan Pico Mix
+			// base songs only: remove Erect and Pico Mix
 			if (week != null && week.songs != null) {
 				week.songs = week.songs.filter(function(song:Dynamic) {
 					var name:String = Paths.formatToSongPath(song[0]);

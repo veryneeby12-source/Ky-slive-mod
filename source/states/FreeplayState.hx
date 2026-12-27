@@ -204,7 +204,7 @@ class FreeplayState extends MusicBeatState
 		bottomText.visible = false;
 		add(bottomText);
 
-		searchBtn = new FlxText(10, 10, 0, ' CARI LAGU ', 32);
+		searchBtn = new FlxText(10, 10, 0, ' SEARCH SONG ', 32);
 		searchBtn.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE);
 		searchBtn.textField.background = true;
 		searchBtn.textField.backgroundColor = 0x000000;

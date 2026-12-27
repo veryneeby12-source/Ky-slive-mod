@@ -567,9 +567,6 @@ class PlayState extends MusicBeatState
 
 	public static var canResync:Bool = false;
 	public static var loaded(default, null):Bool = false;
-	// which chart (and play mode) unspawnNotes was built from
-	static var loadedChart:SwagSong = null;
-	static var loadedMode:String = null;
 
 	override public function create()
 	{
@@ -2097,11 +2094,7 @@ class PlayState extends MusicBeatState
 
 		Note.chartArrowSkin = SONG.arrowSkin;
 
-		// reload if the cache was cleared or belongs to another chart
-		if (!loaded || unspawnNotes.length == 0 || loadedChart != SONG || loadedMode != playMode) {
-			unspawnNotes = [];
-			loadedChart = SONG;
-			loadedMode = playMode;
+		if (!loaded) {
 			var sectionsData:Array<SwagSection> = backend.ChartParts.merge(SONG);
 			var daBpm:Float = Conductor.bpm;
 

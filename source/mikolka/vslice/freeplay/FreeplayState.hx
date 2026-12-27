@@ -1358,7 +1358,7 @@ class FreeplayState extends MusicBeatSubstate
 
 	function tryOpenCharSelect():Void
 	{
-		// character select dimatikan (pintu ke Pico Mix)
+		// character select is disabled (the door to Pico Mix)
 		FunkinSound.playOnce(Paths.sound('cancelMenu'), ClientPrefs.data.sfxVolume);
 		return;
 

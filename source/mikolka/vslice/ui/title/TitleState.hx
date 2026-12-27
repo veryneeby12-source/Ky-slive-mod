@@ -290,7 +290,7 @@ class TitleState extends MusicBeatState
 		if (FlxG.sound.music != null)
 			Conductor.songPosition = FlxG.sound.music.time;
 
-		// intro selesai pas masuk bar ke-6
+		// the intro ends when bar 6 starts
 		if (!closedState && !skippedIntro && FlxG.sound.music != null && FlxG.sound.music.time >= 20 * 60000 / musicBPM)
 			skipIntro();
 		// FlxG.watch.addQuick('amp', FlxG.sound.music.amplitude);

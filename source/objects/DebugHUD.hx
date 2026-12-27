@@ -3,8 +3,8 @@ package objects;
 import states.PlayState;
 
 /**
- * Debug info bawaan, idenya dari mod DeppyDebug (@mynamedeptismok).
- * Cuma satu teks, di-update 10x per detik biar ringan.
+ * Built-in debug info, inspired by the DeppyDebug mod (@mynamedeptismok).
+ * Just one text object, updated 10x per second to stay lightweight.
  */
 @:access(states.PlayState)
 @:access(backend.MusicBeatState)
@@ -54,7 +54,7 @@ class DebugHUD extends FlxText
 			+ 'AvgTiming: ${averageTiming()}';
 	}
 
-	// positif = kecepetan, negatif = telat
+	// positive = early, negative = late
 	function averageTiming():String
 	{
 		if (game.timingCount == 0) return '-';

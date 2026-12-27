@@ -3,7 +3,7 @@ package substates;
 import lime.ui.KeyCode;
 import lime.ui.KeyModifier;
 
-/** Cari lagu di Freeplay: ketik nama, tap hasilnya. */
+/** Search songs in Freeplay: type a name, tap a result. */
 class SongSearchSubstate extends MusicBeatSubstate
 {
 	static inline var MAX:Int = 5;
@@ -30,7 +30,7 @@ class SongSearchSubstate extends MusicBeatSubstate
 
 		input = makeText(40, 20, FlxG.width - 240, 36);
 		closeBtn = makeText(FlxG.width - 180, 20, 140, 36);
-		closeBtn.text = 'TUTUP';
+		closeBtn.text = 'CLOSE';
 		for (i in 0...MAX)
 			rows.push(makeText(40, 85 + i * 55, FlxG.width - 80, 32));
 
@@ -64,13 +64,13 @@ class SongSearchSubstate extends MusicBeatSubstate
 		}
 	}
 
-	// spasi dan strip dianggap sama ga ada
+	// spaces and dashes are ignored
 	static function clean(s:String):String
 		return StringTools.replace(StringTools.replace(s.toLowerCase(), ' ', ''), '-', '');
 
 	function refresh():Void
 	{
-		input.text = 'CARI: ' + query + '_';
+		input.text = 'SEARCH: ' + query + '_';
 		found = [];
 		var key:String = clean(query);
 		for (i in 0...names.length)
@@ -80,13 +80,13 @@ class SongSearchSubstate extends MusicBeatSubstate
 		}
 		for (i in 0...MAX)
 			rows[i].text = i < found.length ? '> ' + names[found[i]] : '';
-		if (found.length == 0) rows[0].text = 'Lagu gak ketemu';
+		if (found.length == 0) rows[0].text = 'No songs found';
 	}
 
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
-		if (!ready) // abaikan sentuhan yang buka menu ini
+		if (!ready) // ignore the touch that opened this menu
 		{
 			ready = true;
 			return;
@@ -117,7 +117,7 @@ class SongSearchSubstate extends MusicBeatSubstate
 				return;
 			}
 		}
-		// tap di tempat lain = munculin keyboard lagi
+		// tapping elsewhere brings the keyboard back
 		FlxG.stage.window.textInputEnabled = true;
 	}
 
