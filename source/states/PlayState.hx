@@ -492,6 +492,54 @@ class PlayState extends MusicBeatState
 		"GG, the bot is washed",
 	];
 
+	var skillIssueTxt:Array<String> = [
+		"This botplay is allergic to notes",
+		"0 notes hit. A new world record",
+		"My grandma plays better, and she is asleep",
+		"Did you install the botplay upside down?",
+		"Error 404: Skill not found",
+		"This bot makes natural botplay look like a god",
+		"Even the miss sound is tired of you",
+		"The arrows are UP THERE, genius",
+		"Bro is playing a different song",
+		"Certified button masher moment",
+		"Notes hit: none. Excuses: unlimited",
+		"The bot is reading the chart with its eyes closed",
+		"Wrong key again? Impressive consistency",
+		"This is not a rhythm game anymore, it is a crime scene",
+		"Boyfriend wants a new player",
+		"Girlfriend is pretending she does not know you",
+		"Your accuracy left the chat",
+		"Refund the CPU, it is not doing anything",
+		"Tutorial is calling, please go back",
+		"A potato would score higher",
+		"Bot.skill = null;",
+		"Skill issue so big it needs its own folder",
+		"The notes were slow, the bot was slower",
+		"Is the bot lagging or just bad? Yes.",
+		"Congratulations, you missed EVERYTHING",
+		"Even ghost tapping can't save this",
+		"The opponent feels bad for winning",
+		"This bot practiced for 0 hours and it shows",
+		"Left is not right. Right is not up. Please learn",
+		"The keyboard is filing a complaint",
+		"FC? More like Fully Clueless",
+		"Who taught this bot? Nobody. Clearly",
+		"The health bar is crying",
+		"Rating: S for Sorry",
+		"Newgrounds wants its game back",
+		"This botplay peaked in the loading screen",
+		"Every note escaped safely",
+		"Pacifist run: no notes were harmed",
+		"The bot is just vibing, not playing",
+		"Uninstall the bot, keep the music",
+		"Turn on normal botplay. This is embarrassing",
+		"Natural botplay laughs at this thing",
+		"Not a single Sick. Not even a Shit",
+		"The combo counter is on vacation",
+		"You had one job: press the arrow",
+	];
+
 	var freeBotplayTxt:Array<String> = [
 		"BOTPRAY",
 		"Skill issue mode",
@@ -622,7 +670,7 @@ class PlayState extends MusicBeatState
 		natural = new objects.NaturalBot(this);
 		playMode = ClientPrefs.getGameplaySetting('playmode');
 		if (playMode != 'normal') scoreInvalid = true;
-		if (ClientPrefs.getGameplaySetting('botplay') && ClientPrefs.getGameplaySetting('botplaytype') == 'natural'
+		if (ClientPrefs.getGameplaySetting('botplay') && ClientPrefs.getGameplaySetting('botplaytype') != 'normal'
 			&& !ffmpegMode && showNotes)
 		{
 			cpuControlled = false;
@@ -1693,6 +1741,9 @@ class PlayState extends MusicBeatState
 
 	function naturalBotLabel():String
 	{
+		// skill issue mode always shows a taunt
+		if (ClientPrefs.getGameplaySetting('botplaytype') == 'skill issue')
+			return FlxG.random.getObject(skillIssueTxt);
 		if (ClientPrefs.data.randomText && FlxG.random.bool(ClientPrefs.data.randomChance * 100))
 			return FlxG.random.getObject(naturalBotTxt);
 		return 'NATURAL BOTPLAY';
@@ -1701,7 +1752,7 @@ class PlayState extends MusicBeatState
 	public function setBotplay(on:Bool):Void
 	{
 		natural.releaseAll();
-		naturalBot = on && ClientPrefs.getGameplaySetting('botplaytype') == 'natural';
+		naturalBot = on && ClientPrefs.getGameplaySetting('botplaytype') != 'normal';
 		cpuControlled = on && !naturalBot;
 		if (on) invalidateScore();
 		botplayTxt.text = naturalBot ? naturalBotLabel() : Language.getPhrase("Botplay").toUpperCase();
