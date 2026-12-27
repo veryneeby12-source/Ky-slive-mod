@@ -209,6 +209,9 @@ class VisualsSettingsSubState extends BaseOptionsMenu
 			['Psych Engine', 'Kade Engine', 'Forever Engine', 'Leather Engine', 'JS Engine']);
 		addOption(option);
 
+		var option:Option = new Option('Audio Visualizer', "Music spectrum at the top right.", 'showVisualizer', BOOL);
+		addOption(option);
+
 		var option:Option = new Option('Show MS Popup', "Shows your hit timing in milliseconds.", 'showMS', BOOL);
 		addOption(option);
 
