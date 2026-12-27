@@ -263,6 +263,10 @@ class PlayState extends MusicBeatState
 	public var instakillOnMiss:Bool = false;
 	public var instacrashOnMiss:Bool = false;
 	public var cpuControlled:Bool = false;
+	public var naturalBot:Bool = false;
+	public var scoreInvalid:Bool = false; // true = score gak disimpan
+	var botInput:Bool = false;
+	var natural:objects.NaturalBot;
 	public var practiceMode:Bool = false;
 	public var pressMissDamage:Float = 0.05;
 
@@ -547,6 +551,13 @@ class PlayState extends MusicBeatState
 		instacrashOnMiss = ClientPrefs.getGameplaySetting('instacrash');
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay') || ffmpegMode || !showNotes;
+		natural = new objects.NaturalBot(this);
+		if (ClientPrefs.getGameplaySetting('botplay') && ClientPrefs.getGameplaySetting('botplaytype') == 'natural'
+			&& !ffmpegMode && showNotes)
+		{
+			cpuControlled = false;
+			naturalBot = scoreInvalid = true;
+		}
 
 		// var gameCam:FlxCamera = FlxG.camera;
 		camGame = initPsychCamera();
@@ -870,12 +881,13 @@ class PlayState extends MusicBeatState
 		botplayTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
-		botplayTxt.visible = cpuControlled;
+		botplayTxt.visible = cpuControlled || naturalBot;
+		if (naturalBot) botplayTxt.text = 'NATURAL BOTPLAY';
 		botplayTxt.antialiasing = ClientPrefs.data.antialiasing;
 		uiGroup.add(botplayTxt);
 
 		if (ClientPrefs.data.randomText && FlxG.random.bool(ClientPrefs.data.randomChance * 100) && !ffmpegMode){
-			botplayTxt.text = FlxG.random.getObject(freeBotplayTxt);
+			if (!naturalBot) botplayTxt.text = FlxG.random.getObject(freeBotplayTxt);
 		}
 
 		uiGroup.cameras = [camHUD];
@@ -1590,6 +1602,22 @@ class PlayState extends MusicBeatState
 	public function addBehindDad(obj:FlxBasic)
 	{
 		insert(members.indexOf(dadGroup), obj);
+	}
+
+	public function invalidateScore():Void
+		scoreInvalid = true;
+
+	public function setBotplay(on:Bool):Void
+	{
+		natural.releaseAll();
+		naturalBot = on && ClientPrefs.getGameplaySetting('botplaytype') == 'natural';
+		cpuControlled = on && !naturalBot;
+		if (on) invalidateScore();
+		botplayTxt.text = naturalBot ? 'NATURAL BOTPLAY' : Language.getPhrase("Botplay").toUpperCase();
+		botplayTxt.visible = on;
+		botplayTxt.alpha = 1;
+		botplaySine = 0;
+		updateScoreText();
 	}
 
 	public function clearNotesBefore(time:Float)
@@ -3414,7 +3442,9 @@ class PlayState extends MusicBeatState
 
 			if (!inCutscene)
 			{
-				cpuControlled ? playerDance() : keysCheck();
+				if (cpuControlled) playerDance();
+				else if (naturalBot) natural.update();
+				else keysCheck();
 
 				if (notes.length > 0)
 				{
@@ -3844,6 +3874,12 @@ class PlayState extends MusicBeatState
 
 	function doDeathCheck(?skipHealthCheck:Bool = false)
 	{
+		if (naturalBot)
+		{
+			if (health < 0.01) health = 0.01;
+			return false;
+		}
+
 		if (((skipHealthCheck && instakillOnMiss) || health <= 0) && !isDead && gameOverTimer == null)
 		{
 			var ret = callOnScripts('onGameOver', null, true);
@@ -4472,7 +4508,7 @@ class PlayState extends MusicBeatState
 
 				#if !switch
 					//!! We have to save the score for current song BEFORE loading the next one
-					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')){
+					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay') && !scoreInvalid){
 						var percent:Float = ratingPercent;
 						if(Math.isNaN(percent)) percent = 0;
 						Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent,songMisses == 0);
@@ -4491,7 +4527,7 @@ class PlayState extends MusicBeatState
 
 					canResync = false;
 
-					if (!practiceMode && !cpuControlled)
+					if (!practiceMode && !cpuControlled && !scoreInvalid)
 					{
 						StoryMenuState.weekCompleted.set(WeekData.weeksList[storyWeek], true);
 
@@ -4545,7 +4581,7 @@ class PlayState extends MusicBeatState
 				changedDifficulty = false;
 
 				#if !switch
-				if (!practiceMode && !cpuControlled)
+				if (!practiceMode && !cpuControlled && !scoreInvalid)
 				{
 					var percent:Float = ratingPercent;
 					if (Math.isNaN(percent))
@@ -4569,7 +4605,8 @@ class PlayState extends MusicBeatState
 	 */
 	function zoomIntoResultsScreen(isNewHighscore:Bool, scoreData:SaveScoreData, prevScoreRank:ScoringRank):Void
 	{
-		if (!ClientPrefs.data.vsliceResults || cpuControlled || practiceMode)
+		if (scoreInvalid) isNewHighscore = false;
+		if ((!ClientPrefs.data.vsliceResults && !naturalBot) || cpuControlled || practiceMode)
 		{
 			var resultingAccuracy = Math.min(1, scoreData.accPoints / scoreData.totalNotesHit);
 			var fpRank = Scoring.calculateRankFromData(scoreData.score, resultingAccuracy, scoreData.missed == 0) ?? SHIT;
@@ -4884,7 +4921,7 @@ class PlayState extends MusicBeatState
 
 	private function keyPressed(key:Int)
 	{
-		if (cpuControlled || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || boyfriend.stunned)
+		if (cpuControlled || (naturalBot && !botInput) || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || boyfriend.stunned)
 			return;
 
 		var ret = callOnScripts('onKeyPressPre', [key]);
@@ -4983,7 +5020,7 @@ class PlayState extends MusicBeatState
 
 	private function keyReleased(key:Int)
 	{
-		if (cpuControlled || !startedCountdown || paused || key < 0 || key >= playerStrums.length)
+		if (cpuControlled || (naturalBot && !botInput) || !startedCountdown || paused || key < 0 || key >= playerStrums.length)
 			return;
 
 		var ret = callOnScripts('onKeyReleasePre', [key]);
@@ -5147,7 +5184,7 @@ class PlayState extends MusicBeatState
 		}
 
 		// please don't send issue about this lmao. i added it for fun.
-		if (instacrashOnMiss) {
+		if (instacrashOnMiss && !naturalBot) {
 			throw "You missed the NOTE! HAHAHA";
 		}
 
@@ -6053,7 +6090,7 @@ class PlayState extends MusicBeatState
 			return;
 
 		var usedPractice:Bool = (practiceMode || cpuControlled);
-		if (cpuControlled)
+		if (cpuControlled || scoreInvalid)
 			return;
 
 		for (name in achievesToCheck)
