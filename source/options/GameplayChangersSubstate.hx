@@ -63,6 +63,9 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 		playbackOption = option;
 		#end
 
+		var option:GameplayOption = new GameplayOption('Macro Mode', 'macromode', STRING, 'off', ["off", "record", "play"]);
+		optionsArray.push(option);
+
 		var option:GameplayOption = new GameplayOption('Health Gain Multiplier', 'healthgain', FLOAT, 1);
 		option.scrollSpeed = 5;
 		option.minValue = 0;

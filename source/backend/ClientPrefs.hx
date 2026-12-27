@@ -205,6 +205,7 @@ import states.InitState;
 		'practice' => false,
 		'botplay' => true,
 		'botplaytype' => 'normal',
+		'macromode' => 'off',
 		'playmode' => 'normal',
 		'opponentplay' => false
 	];

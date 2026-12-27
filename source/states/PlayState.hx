@@ -273,6 +273,8 @@ class PlayState extends MusicBeatState
 
 	public var scoreInvalid:Bool = false; // true = score is not saved
 	var botInput:Bool = false;
+	var macro_:objects.Macro;
+	var macroTime:Null<Float> = null;
 	var natural:objects.NaturalBot;
 	public var practiceMode:Bool = false;
 	public var pressMissDamage:Float = 0.05;
@@ -679,6 +681,11 @@ class PlayState extends MusicBeatState
 			naturalBot = scoreInvalid = true;
 		}
 
+		// macro record/play turns botplay off
+		macro_ = new objects.Macro(this, ffmpegMode || !showNotes ? 'off' : ClientPrefs.getGameplaySetting('macromode'));
+		if (macro_.recording || macro_.playing) cpuControlled = naturalBot = false;
+		if (macro_.playing) scoreInvalid = true;
+
 		// var gameCam:FlxCamera = FlxG.camera;
 		camGame = initPsychCamera();
 		camHUD = new PsychCamera();
@@ -1022,6 +1029,13 @@ class PlayState extends MusicBeatState
 
 		if (ClientPrefs.data.randomText && FlxG.random.bool(ClientPrefs.data.randomChance * 100) && !ffmpegMode){
 			if (!naturalBot) botplayTxt.text = FlxG.random.getObject(freeBotplayTxt);
+		}
+
+		var macroMode:String = ClientPrefs.getGameplaySetting('macromode');
+		if (macroMode != 'off' && !ffmpegMode && showNotes)
+		{
+			botplayTxt.text = macro_.recording ? 'MACRO REC' : macro_.playing ? 'MACRO PLAY' : 'NO MACRO FILE';
+			botplayTxt.visible = true;
 		}
 
 		uiGroup.cameras = [camHUD];
@@ -1754,6 +1768,7 @@ class PlayState extends MusicBeatState
 	public function setBotplay(on:Bool):Void
 	{
 		natural.releaseAll();
+		if (macro_.recording || macro_.playing) return; // botplay stays off during a macro
 		naturalBot = on && ClientPrefs.getGameplaySetting('botplaytype') != 'normal';
 		cpuControlled = on && !naturalBot;
 		if (on) invalidateScore();
@@ -3647,7 +3662,11 @@ class PlayState extends MusicBeatState
 			{
 				if (cpuControlled) playerDance();
 				else if (naturalBot) natural.update();
-				else keysCheck();
+				else
+				{
+					if (macro_.playing) macro_.update();
+					keysCheck();
+				}
 
 				if (notes.length > 0)
 				{
@@ -4655,6 +4674,8 @@ class PlayState extends MusicBeatState
 
 	public function endSong():Bool
 	{
+		macro_.save();
+
 		if (!skillReportShown && naturalBot && ClientPrefs.getGameplaySetting('botplaytype') == 'skill issue')
 		{
 			skillReportShown = endingSong = true;
@@ -5154,7 +5175,7 @@ class PlayState extends MusicBeatState
 
 	private function keyPressed(key:Int)
 	{
-		if (cpuControlled || (naturalBot && !botInput) || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || boyfriend.stunned)
+		if (cpuControlled || ((naturalBot || macro_.playing) && !botInput) || paused || inCutscene || key < 0 || key >= playerStrums.length || !generatedMusic || endingSong || boyfriend.stunned)
 			return;
 
 		var ret = callOnScripts('onKeyPressPre', [key]);
@@ -5165,6 +5186,9 @@ class PlayState extends MusicBeatState
 		var lastTime:Float = Conductor.songPosition;
 		if (Conductor.songPosition >= 0)
 			Conductor.songPosition = FlxG.sound.music.time + Conductor.offset;
+		if (macroTime != null)
+			Conductor.songPosition = macroTime;
+		macro_.record(Conductor.songPosition, key, true);
 
 		// obtain notes that the player can hit
 		var plrInputNotes:Array<Note> = notes.members.filter(function(n:Note):Bool
@@ -5253,12 +5277,14 @@ class PlayState extends MusicBeatState
 
 	private function keyReleased(key:Int)
 	{
-		if (cpuControlled || (naturalBot && !botInput) || !startedCountdown || paused || key < 0 || key >= playerStrums.length)
+		if (cpuControlled || ((naturalBot || macro_.playing) && !botInput) || !startedCountdown || paused || key < 0 || key >= playerStrums.length)
 			return;
 
 		var ret = callOnScripts('onKeyReleasePre', [key]);
 		if (ret == LuaUtils.Function_Stop)
 			return;
+
+		macro_.record(Conductor.songPosition, key, false);
 
 		var spr:StrumNote = playerStrums.members[key];
 		if (spr != null)
@@ -5316,9 +5342,9 @@ class PlayState extends MusicBeatState
 		pressHit = 0;
 		for (index => key in keysArray)
 		{
-			holdArray.push(controls.pressed(key)); 
-			pressArray.push(controls.justPressed(key));
-			releaseArray.push(controls.justReleased(key));
+			holdArray.push(macro_.playing ? macro_.held[index] : controls.pressed(key)); 
+			pressArray.push(!macro_.playing && controls.justPressed(key));
+			releaseArray.push(!macro_.playing && controls.justReleased(key));
 			pressHit |= holdArray[index] ? 1<<index : 0;
 		}
 
