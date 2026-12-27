@@ -289,6 +289,10 @@ class TitleState extends MusicBeatState
 
 		if (FlxG.sound.music != null)
 			Conductor.songPosition = FlxG.sound.music.time;
+
+		// intro selesai pas masuk bar ke-6
+		if (!closedState && !skippedIntro && FlxG.sound.music != null && FlxG.sound.music.time >= 20 * 60000 / musicBPM)
+			skipIntro();
 		// FlxG.watch.addQuick('amp', FlxG.sound.music.amplitude);
 
 		pressedEnter = FlxG.keys.justPressed.ENTER || controls.ACCEPT || (TouchUtil.justReleased && !SwipeUtil.swipeAny);
@@ -469,23 +473,6 @@ class TitleState extends MusicBeatState
 
 		if (cheatActive && this.curBeat % 2 == 0 && swagShader != null)
 			swagShader.hue += 0.125;
-
-		if (!closedState)
-		{
-			sickBeats++;
-			switch (sickBeats)
-			{
-				case 1:
-					// FlxG.sound.music.stop();
-					FlxG.sound.playMusic(Paths.music('freakyMenu'), 0);
-					#if VIDEOS_ALLOWED
-					FlxG.sound.music.onComplete = moveToAttract;
-					#end
-					FlxG.sound.music.fadeIn(4, 0, 0.7);
-				case 17:
-					skipIntro();
-			}
-		}
 	}
 
 	var skippedIntro:Bool = false;

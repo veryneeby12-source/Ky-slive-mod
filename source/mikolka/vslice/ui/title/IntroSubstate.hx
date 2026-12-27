@@ -55,44 +55,63 @@ class IntroSubstate extends MusicBeatSubstate
 
         add(credGroup);
 		add(ngSpr);
+
+		FlxG.sound.playMusic(Paths.music('freakyMenu'), 0);
+		FlxG.sound.music.fadeIn(4, 0, 0.7 * ClientPrefs.data.bgmVolume);
     }
 
-	private var sickBeats:Int = 0; // Basically curBeat but won't be skipped if you hold the tab or resize the screen
-	override function beatHit()
-	{
-		super.beatHit();
-		sickBeats++;
-		switch (sickBeats)
-		{
+	// beat diambil langsung dari posisi lagu (102 BPM), 1 bar = 4 beat
+	var shownBeat:Int = -1;
 
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
+		if (FlxG.sound.music == null || !FlxG.sound.music.playing) return;
+
+		var beat:Int = Math.floor(FlxG.sound.music.time / (60000 / Conductor.bpm));
+		while (shownBeat < beat && shownBeat < 20)
+			showBeat(++shownBeat); // beat yang kelewat karena lag tetap dijalankan
+	}
+
+	function showBeat(beat:Int)
+	{
+		switch (beat)
+		{
+			// bar 1
+			case 0:
+				createCoolText(['yo guys look!']);
+			case 1:
+				addMoreText('a my-slice engine');
 			case 2:
-				createCoolText(['Funkin Crew Inc', 'Shadow Mario', 'mikolka9144', 'HRK.EXEX']);
+				addMoreText('how cool right?');
+			// bar 2
 			case 4:
-				addMoreText('present');
-			case 5:
 				deleteCoolText();
-			case 6:
-				createCoolText(['Not associated', 'with'], -40);
-			case 8:
-				addMoreText('newgrounds', -40);
+				createCoolText(['btw no related'], -40);
 				ngSpr.visible = true;
-			case 9:
+			case 6:
+				addMoreText('to newground', -40);
+			// bar 3
+			case 8:
 				deleteCoolText();
 				ngSpr.visible = false;
+				createCoolText(['sorry so this']);
+			case 9:
+				addMoreText('engine is');
 			case 10:
-				createCoolText([curWacky[0]]);
+				addMoreText('suck and bad');
+			// bar 4
 			case 12:
-				addMoreText(curWacky[1]);
-			case 13:
 				deleteCoolText();
-			case 14:
-				addMoreText('Friday');
-			case 15:
-				addMoreText('Night');
+				createCoolText(['okay thats it']);
+			// bar 5
 			case 16:
-				addMoreText('Funkin'); // credTextShit.text += '\nFunkin';
-
-
+				deleteCoolText();
+				addMoreText('Friday');
+			case 17:
+				addMoreText('Night');
+			case 18:
+				addMoreText('Funkin');
 		}
 	}
 
