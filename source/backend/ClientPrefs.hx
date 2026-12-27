@@ -195,6 +195,7 @@ import states.InitState;
 		'instacrash' => false,
 		'practice' => false,
 		'botplay' => true,
+		'botplaytype' => 'normal',
 		'opponentplay' => false
 	];
 
