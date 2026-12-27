@@ -1,93 +1,10 @@
 {
 	"animations": [
 		{
-			"loop": false,
-			"offsets": [
-				3,
-				0
-			],
-			"fps": 24,
-			"anim": "cheer",
-			"indices": [],
-			"name": "GF Cheer"
-		},
-		{
-			"loop": false,
-			"offsets": [
-				0,
-				-19
-			],
-			"fps": 24,
-			"anim": "singLEFT",
-			"indices": [],
-			"name": "GF left note"
-		},
-		{
-			"loop": false,
-			"offsets": [
-				0,
-				-20
-			],
-			"fps": 24,
-			"anim": "singDOWN",
-			"indices": [],
-			"name": "GF Down Note"
-		},
-		{
-			"loop": false,
-			"offsets": [
-				0,
-				4
-			],
-			"fps": 24,
-			"anim": "singUP",
-			"indices": [],
-			"name": "GF Up Note"
-		},
-		{
-			"loop": false,
-			"offsets": [
-				0,
-				-20
-			],
-			"fps": 24,
-			"anim": "singRIGHT",
-			"indices": [],
-			"name": "GF Right Note"
-		},
-		{
-			"loop": false,
-			"offsets": [
-				-2,
-				-21
-			],
-			"fps": 24,
-			"anim": "sad",
-			"indices": [
-				0,
-				1,
-				2,
-				3,
-				4,
-				5,
-				6,
-				7,
-				8,
-				9,
-				10,
-				11,
-				12
-			],
-			"name": "gf sad"
-		},
-		{
-			"loop": false,
-			"offsets": [
-				0,
-				-9
-			],
-			"fps": 24,
 			"anim": "danceLeft",
+			"name": "GF Dancing Beat",
+			"fps": 24,
+			"loop": false,
 			"indices": [
 				30,
 				0,
@@ -106,16 +23,16 @@
 				13,
 				14
 			],
-			"name": "GF Dancing Beat"
-		},
-		{
-			"loop": false,
 			"offsets": [
 				0,
 				-9
-			],
-			"fps": 24,
+			]
+		},
+		{
 			"anim": "danceRight",
+			"name": "GF Dancing Beat",
+			"fps": 24,
+			"loop": false,
 			"indices": [
 				15,
 				16,
@@ -133,32 +50,148 @@
 				28,
 				29
 			],
-			"name": "GF Dancing Beat"
+			"offsets": [
+				0,
+				-9
+			]
 		},
 		{
-			"loop": true,
-			"offsets": [
-				45,
-				-8
-			],
+			"anim": "sad",
+			"name": "gf sad",
 			"fps": 24,
+			"loop": false,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"offsets": [
+				2,
+				-21
+			]
+		},
+		{
+			"anim": "singLEFT",
+			"name": "GF left note",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				-19
+			]
+		},
+		{
+			"anim": "singDOWN",
+			"name": "GF Down Note",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				-20
+			]
+		},
+		{
+			"anim": "singUP",
+			"name": "GF Up Note",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				4
+			]
+		},
+		{
+			"anim": "singRIGHT",
+			"name": "GF Right Note",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				-20
+			]
+		},
+		{
+			"anim": "cheer",
+			"name": "GF Cheer",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "combo50",
+			"name": "GF Cheer",
+			"fps": 24,
+			"loop": false,
+			"indices": [],
+			"offsets": [
+				0,
+				0
+			]
+		},
+		{
+			"anim": "drop70",
+			"name": "gf sad",
+			"fps": 24,
+			"loop": false,
+			"indices": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11,
+				12
+			],
+			"offsets": [
+				2,
+				-21
+			]
+		},
+		{
 			"anim": "hairBlow",
+			"name": "GF Dancing Beat Hair blowing",
+			"fps": 24,
+			"loop": true,
 			"indices": [
 				0,
 				1,
 				2,
 				3
 			],
-			"name": "GF Dancing Beat Hair blowing"
+			"offsets": [
+				45,
+				-8
+			]
 		},
 		{
-			"loop": false,
-			"offsets": [
-				0,
-				-9
-			],
-			"fps": 24,
 			"anim": "hairFall",
+			"name": "GF Dancing Beat Hair Landing",
+			"fps": 24,
+			"loop": false,
 			"indices": [
 				0,
 				1,
@@ -173,37 +206,41 @@
 				10,
 				11
 			],
-			"name": "GF Dancing Beat Hair Landing"
+			"offsets": [
+				0,
+				-9
+			]
 		},
 		{
+			"anim": "scared",
+			"name": "GF FEAR",
+			"fps": 24,
 			"loop": true,
+			"indices": [],
 			"offsets": [
 				-2,
 				-17
-			],
-			"fps": 24,
-			"anim": "scared",
-			"indices": [],
-			"name": "GF FEAR"
+			]
 		}
 	],
-	"no_antialiasing": false,
 	"image": "characters/GF_assets",
+	"scale": 1.666,
+	"sing_duration": 8.0,
+	"healthicon": "gf",
 	"position": [
 		0,
 		0
-	],
-	"healthicon": "gf",
-	"flip_x": false,
-	"healthbar_colors": [
-		165,
-		0,
-		77
 	],
 	"camera_position": [
 		0,
 		0
 	],
-	"sing_duration": 4,
-	"scale": 1.666
+	"flip_x": false,
+	"no_antialiasing": false,
+	"healthbar_colors": [
+		165,
+		0,
+		77
+	],
+	"vocals_file": ""
 }
