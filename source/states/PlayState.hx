@@ -1620,6 +1620,42 @@ class PlayState extends MusicBeatState
 		updateScoreText();
 	}
 
+	// Dipanggil PauseSubState setelah menu Gameplay Changers ditutup
+	public function applyGameplaySettings(before:Map<String, Dynamic>):Void
+	{
+		var now = ClientPrefs.data.gameplaySettings;
+		var changed = function(key:String):Bool return before.get(key) != now.get(key);
+
+		if (changed('songspeed'))
+		{
+			playbackRate = ClientPrefs.getGameplaySetting('songspeed');
+			invalidateScore();
+		}
+		if (changed('scrolltype') || changed('scrollspeed'))
+		{
+			songSpeedType = ClientPrefs.getGameplaySetting('scrolltype');
+			var speed:Float = ClientPrefs.getGameplaySetting('scrollspeed');
+			songSpeed = songSpeedType == 'constant' ? speed : SONG.speed * speed;
+			invalidateScore();
+		}
+		if (changed('healthgain') || changed('healthloss') || changed('instakill') || changed('instacrash'))
+		{
+			healthGain = ClientPrefs.getGameplaySetting('healthgain');
+			healthLoss = ClientPrefs.getGameplaySetting('healthloss');
+			instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
+			instacrashOnMiss = ClientPrefs.getGameplaySetting('instacrash');
+			invalidateScore();
+		}
+		if (changed('practice'))
+		{
+			practiceMode = ClientPrefs.getGameplaySetting('practice');
+			invalidateScore();
+			updateScoreText();
+		}
+		if ((changed('botplay') || changed('botplaytype')) && !ffmpegMode && showNotes)
+			setBotplay(ClientPrefs.getGameplaySetting('botplay'));
+	}
+
 	public function clearNotesBefore(time:Float)
 	{
 		var i:Int = unspawnNotes.length - 1;
