@@ -245,8 +245,6 @@ class PlayState extends MusicBeatState
 	private var updateTime:Bool = true;
 
 	public static var changedDifficulty:Bool = false;
-	public var scoreInvalid:Bool = false; // gameplay settings changed mid-song
-	public static var weekInvalid:Bool = false;
 	public static var chartingMode:Bool = false;
 
 	// Recycling PopUps
@@ -287,6 +285,7 @@ class PlayState extends MusicBeatState
 	public var songHits:Float = 0;
 	public var songMisses:Float = 0;
 	public var scoreTxt:FlxText;
+	var msTxt:FlxText;
 
 	var timeTxt:FlxText;
 	var scoreTxtTween:FlxTween;
@@ -748,6 +747,28 @@ class PlayState extends MusicBeatState
 			timeTxt.text = SONG.song;
 
 		timeBar = new Bar(0, timeTxt.y + (timeTxt.height / 4), 'timeBar', function() return songPercent, 0, 1);
+		var barStyle:String = ClientPrefs.data.timeBarStyle;
+		if (barStyle == 'Dave Engine' || barStyle == 'Doki Doki+')
+		{
+			timeBar.destroy();
+			timeBar = new Bar(0, timeTxt.y + (timeTxt.height / 4), barStyle == 'Dave Engine' ? 'DnBTimeBar' : 'dokiTimeBar', function() return songPercent, 0, 1);
+		}
+		switch (barStyle)
+		{
+			case 'Kade Engine':
+				timeBar.setColors(FlxColor.LIME, FlxColor.GRAY);
+			case 'Leather Engine':
+				timeBar.setColors(FlxColor.WHITE, FlxColor.BLACK);
+				timeTxt.size = 18;
+			case 'JS Engine' | 'Dave Engine' | 'Doki Doki+':
+				if (dad != null)
+					timeBar.setColors(FlxColor.fromRGB(dad.healthColorArray[0], dad.healthColorArray[1], dad.healthColorArray[2]), FlxColor.GRAY);
+				if (barStyle == 'JS Engine')
+				{
+					timeTxt.size = 20;
+					timeTxt.borderSize = 3;
+				}
+		}
 		timeBar.scrollFactor.set();
 		timeBar.screenCenter(X);
 		timeBar.alpha = 0;
@@ -790,7 +811,7 @@ class PlayState extends MusicBeatState
 		var barPlaceMultiplier = vsliceBotPlayPlace == 'Time Bar' ? 0.89 : 0.85;
 		if (downScroll) barPlaceMultiplier = 1 - barPlaceMultiplier;
 		
-		healthBar = new Bar(0, FlxG.height * barPlaceMultiplier, 'healthBar', () -> return healthLerp, 0, 2);
+		healthBar = new Bar(0, FlxG.height * barPlaceMultiplier, switch (ClientPrefs.data.healthBarStyle) { case 'Dave Engine': 'DnBHealthBar'; case 'Doki Doki+': 'dokiHealthBar'; default: 'healthBar'; }, () -> return healthLerp, 0, 2);
 		healthBar.screenCenter(X);
 		healthBar.leftToRight = false;
 		healthBar.scrollFactor.set();
@@ -819,6 +840,14 @@ class PlayState extends MusicBeatState
 		scoreTxt.antialiasing = ClientPrefs.data.antialiasing;
 		updateScore();
 		uiGroup.add(scoreTxt);
+
+		msTxt = new FlxText(0, FlxG.height * 0.5 + 60, FlxG.width, "", 24);
+		msTxt.setFormat(Paths.font("vcr.ttf"), 24, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		msTxt.scrollFactor.set();
+		msTxt.borderSize = 1.5;
+		msTxt.alpha = 0;
+		msTxt.visible = ClientPrefs.data.showMS && !ClientPrefs.data.hideHud;
+		uiGroup.add(msTxt);
 		
 		infoTxt = new FlxText(0, downScroll ? healthBar.y + 64 : healthBar.y - 48, FlxG.width, "", 32);
 		infoTxt.setFormat(Paths.font("vcr.ttf"), 32, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -1660,6 +1689,19 @@ class PlayState extends MusicBeatState
 				[ songScore, opComboStr, comboStr, notesStr, hpShowStr ]
 			);
 			
+		}
+		if (!cpuControlled && ClientPrefs.data.scoreStyle != 'Psych Engine')
+		{
+			var acc:String = CoolUtil.floorDecimal(ratingPercent * 100, 2) + '%';
+			var fc:String = ratingFC != null ? ratingFC : '';
+			tempScoreStr = switch (ClientPrefs.data.scoreStyle)
+			{
+				case 'Kade Engine': 'Score: $songScore | Combo Breaks: $songMisses | Accuracy: $acc | ($fc)';
+				case 'Forever Engine': 'Score: $songScore • Accuracy: $acc [$fc] • Combo Breaks: $songMisses';
+				case 'Leather Engine': '< Score: $songScore ~ Misses: $songMisses ~ Accuracy: $acc ~ $fc >';
+				case 'JS Engine': 'Score: $songScore | Misses: $songMisses | Combo: $combo | Accuracy: $acc | $fc';
+				default: tempScoreStr;
+			}
 		}
 		scoreTxt.text = tempScoreStr;
 	}
@@ -2662,6 +2704,8 @@ class PlayState extends MusicBeatState
 		if (showPopups && popUpHitNote != null) {
 			popUpScore(popUpHitNote);
 		}
+
+		if (msTxt != null && msTxt.alpha > 0 && !paused) msTxt.alpha = Math.max(0, msTxt.alpha - FlxG.elapsed * 2);
 
 		// NPS Zone
 		if ((showInfoType == "Notes Per Second" || showInfoType == "NPS & Rendered") && !paused) {
@@ -3704,67 +3748,6 @@ class PlayState extends MusicBeatState
 
 	var cancelCount:Int = 0;
 	var pauseTimer:FlxTimer;
-	public function invalidateScore()
-	{
-		scoreInvalid = true;
-		changedDifficulty = true;
-		if (isStoryMode) weekInvalid = true;
-	}
-
-	// Applies only what changed, so values set by scripts are left alone
-	public function applyGameplaySettings(before:Map<String, Dynamic>)
-	{
-		var anyChange:Bool = false;
-		function changed(key:String):Bool
-		{
-			var result:Bool = before.get(key) != ClientPrefs.getGameplaySetting(key);
-			if (result) anyChange = true;
-			return result;
-		}
-
-		if (changed('healthgain')) healthGain = ClientPrefs.getGameplaySetting('healthgain');
-		if (changed('healthloss')) healthLoss = ClientPrefs.getGameplaySetting('healthloss');
-		if (changed('instakill')) instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
-		if (changed('instacrash')) instacrashOnMiss = ClientPrefs.getGameplaySetting('instacrash');
-
-		if (changed('practice'))
-		{
-			practiceMode = ClientPrefs.getGameplaySetting('practice');
-			setOnScripts('practice', practiceMode);
-		}
-
-		if (changed('botplay'))
-		{
-			cpuControlled = ClientPrefs.getGameplaySetting('botplay') || ffmpegMode || !showNotes;
-			botplayTxt.visible = cpuControlled;
-			botplayTxt.alpha = 1;
-			botplaySine = 0;
-			setOnScripts('botPlay', cpuControlled);
-		}
-
-		if (changed('songspeed')) playbackRate = ClientPrefs.getGameplaySetting('songspeed');
-
-		var typeChanged:Bool = changed('scrolltype');
-		var speedChanged:Bool = changed('scrollspeed');
-		if (typeChanged || speedChanged)
-		{
-			if (songSpeedTween != null)
-			{
-				songSpeedTween.cancel();
-				songSpeedTween = null;
-			}
-			songSpeedType = ClientPrefs.getGameplaySetting('scrolltype');
-			var base:Float = songSpeedType == 'constant' ? 1 : SONG.speed;
-			songSpeed = base * ClientPrefs.getGameplaySetting('scrollspeed') * songSpeedRate;
-		}
-
-		if (anyChange)
-		{
-			invalidateScore();
-			updateScoreText();
-		}
-	}
-
 	function openPauseMenu()
 	{
 		if (ffmpegMode && !previewRender) {
@@ -4489,7 +4472,7 @@ class PlayState extends MusicBeatState
 
 				#if !switch
 					//!! We have to save the score for current song BEFORE loading the next one
-					if(!scoreInvalid && !ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')){
+					if(!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay')){
 						var percent:Float = ratingPercent;
 						if(Math.isNaN(percent)) percent = 0;
 						Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent,songMisses == 0);
@@ -4508,7 +4491,7 @@ class PlayState extends MusicBeatState
 
 					canResync = false;
 
-					if (!weekInvalid && !practiceMode && !cpuControlled)
+					if (!practiceMode && !cpuControlled)
 					{
 						StoryMenuState.weekCompleted.set(WeekData.weeksList[storyWeek], true);
 
@@ -4518,7 +4501,7 @@ class PlayState extends MusicBeatState
 						FlxG.save.data.weekCompleted = StoryMenuState.weekCompleted;
 						FlxG.save.flush();
 					}
-					zoomIntoResultsScreen(!weekInvalid && prevScore < campaignSaveData.score, campaignSaveData, prevRank);
+					zoomIntoResultsScreen(prevScore < campaignSaveData.score, campaignSaveData, prevRank);
 					campaignSaveData = FunkinTools.newTali();
 
 					changedDifficulty = false;
@@ -4558,11 +4541,11 @@ class PlayState extends MusicBeatState
 
 				canResync = false;
 				
-				zoomIntoResultsScreen(!scoreInvalid && prevScore < tempActiveTallises.score, tempActiveTallises, prevRank);
+				zoomIntoResultsScreen(prevScore < tempActiveTallises.score, tempActiveTallises, prevRank);
 				changedDifficulty = false;
 
 				#if !switch
-				if (!scoreInvalid && !practiceMode && !cpuControlled)
+				if (!practiceMode && !cpuControlled)
 				{
 					var percent:Float = ratingPercent;
 					if (Math.isNaN(percent))
@@ -4789,6 +4772,12 @@ class PlayState extends MusicBeatState
 	{
 		if (note == null) return;
 		noteDiff = Math.abs(note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset);
+		if (msTxt != null && msTxt.visible)
+		{
+			var ms:Float = (note.strumTime - Conductor.songPosition + ClientPrefs.data.ratingOffset) / playbackRate;
+			msTxt.text = CoolUtil.floorDecimal(ms, 2) + ' ms';
+			msTxt.alpha = 1;
+		}
 		if (!cpuControlled && bfVocal) vocals.volume = ClientPrefs.data.bgmVolume;
 
 		score = 350;
@@ -4937,6 +4926,17 @@ class PlayState extends MusicBeatState
 			}
 			goodNoteHit(funnyNote);
 			if (showPopups && popUpHitNote != null) popUpScore(funnyNote);
+
+			// EZ Spam, ported from FNF JS Engine (Apache 2.0)
+			if (ClientPrefs.data.ezSpam && plrInputNotes.length > 2)
+			{
+				for (i in 1...plrInputNotes.length)
+				{
+					var extra:Note = plrInputNotes[i];
+					if (extra.exists && !extra.wasGoodHit)
+						goodNoteHit(extra);
+				}
+			}
 		}
 		else
 		{
@@ -6053,7 +6053,7 @@ class PlayState extends MusicBeatState
 			return;
 
 		var usedPractice:Bool = (practiceMode || cpuControlled);
-		if (cpuControlled || scoreInvalid)
+		if (cpuControlled)
 			return;
 
 		for (name in achievesToCheck)
