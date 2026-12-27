@@ -432,11 +432,7 @@ class PauseSubState extends MusicBeatSubstate
 					PlayState.unspawnNotes = [];
 					pSte.finishSong(true);
 				case 'Toggle Botplay':
-					pSte.cpuControlled = !pSte.cpuControlled;
-					pSte.invalidateScore();
-					pSte.botplayTxt.visible = pSte.cpuControlled;
-					pSte.botplayTxt.alpha = 1;
-					pSte.botplaySine = 0;
+					pSte.setBotplay(!(pSte.cpuControlled || pSte.naturalBot));
 				case 'Options':
 					pSte.paused = true; // For lua
 					
