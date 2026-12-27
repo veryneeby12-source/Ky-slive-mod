@@ -168,6 +168,8 @@ class TitleState extends MusicBeatState
 		else
 		{
 			openSubState(new IntroSubstate());
+			// startup sound, only on the first visit to the title screen
+			FlxG.sound.play(Paths.sound('gdIntro'), ClientPrefs.data.sfxVolume);
 			initialized = true;
 		}
 
