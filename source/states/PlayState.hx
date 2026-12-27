@@ -425,6 +425,67 @@ class PlayState extends MusicBeatState
 	var sortingWay = 0;
 	var commaImg = false;
 
+	var naturalBotTxt:Array<String> = [
+		"Bro, this botplay sucks, why can it miss?",
+		"Skill issue botplay",
+		"Man, just change your botplay atp",
+		"Holy shit miss 100000000 note?",
+		"Can you just use normal botplay? This botplay is suck man",
+		"Bot.exe has skill issue",
+		"Did the bot just miss THAT?",
+		"My grandma plays better than this",
+		"Bro is playing with his elbows",
+		"FC? Never heard of her",
+		"Bot needs more practice",
+		"Who taught this bot? Nobody?",
+		"Certified miss moment",
+		"The bot is lagging in real life",
+		"Sorry, my finger slipped",
+		"Bro pressed the wrong arrow again",
+		"Downgrade your botplay: DONE",
+		"This bot has no aura",
+		"Accuracy is crying right now",
+		"Ghost tapping can't save you",
+		"404: Skill not found",
+		"Bot forgot his glasses",
+		"Imagine missing as a robot",
+		"Even BF is disappointed",
+		"GF saw that miss",
+		"Refund this botplay please",
+		"Bot is playing on a broken phone",
+		"Too much humanity, not enough bot",
+		"Nah, I could do better (I can't)",
+		"Bro got Shit rating on purpose",
+		"Who unplugged the bot's brain?",
+		"AI will replace us? Not this one",
+		"Bot is nervous, don't watch him",
+		"That note was optional anyway",
+		"Miss is just a Sick in disguise",
+		"Bot.natural = true; bot.skill = false;",
+		"Trust me, it was lag",
+		"Chart too hard for poor bot",
+		"Bot drank too much coffee",
+		"Sleepy bot moment",
+		"Is the bot using one finger?",
+		"Perfect combo? In your dreams",
+		"The bot chose violence on your eyes",
+		"Turn normal botplay on, I beg you",
+		"Bro missed and acted like nothing happened",
+		"Stop the cap, this is not a pro",
+		"Bot rage quit in 3... 2...",
+		"Keyboard not detected, using feet",
+		"This run is totally not sus",
+		"Humanlike means bad, apparently",
+		"Bot said \"I got this\". He did not",
+		"Emotional damage: -1 combo",
+		"Practice mode wants him back",
+		"Mom said it's my turn to miss",
+		"Bot is studying the chart mid-song",
+		"So close, yet so Miss",
+		"Please don't upload this on YouTube",
+		"GG, the bot is washed",
+	];
+
 	var freeBotplayTxt:Array<String> = [
 		"BOTPRAY",
 		"Skill issue mode",
@@ -883,7 +944,7 @@ class PlayState extends MusicBeatState
 		botplayTxt.scrollFactor.set();
 		botplayTxt.borderSize = 1.25;
 		botplayTxt.visible = cpuControlled || naturalBot;
-		if (naturalBot) botplayTxt.text = 'NATURAL BOTPLAY';
+		if (naturalBot) botplayTxt.text = naturalBotLabel();
 		botplayTxt.antialiasing = ClientPrefs.data.antialiasing;
 		uiGroup.add(botplayTxt);
 
@@ -1622,13 +1683,20 @@ class PlayState extends MusicBeatState
 	public function invalidateScore():Void
 		scoreInvalid = true;
 
+	function naturalBotLabel():String
+	{
+		if (ClientPrefs.data.randomText && FlxG.random.bool(ClientPrefs.data.randomChance * 100))
+			return FlxG.random.getObject(naturalBotTxt);
+		return 'NATURAL BOTPLAY';
+	}
+
 	public function setBotplay(on:Bool):Void
 	{
 		natural.releaseAll();
 		naturalBot = on && ClientPrefs.getGameplaySetting('botplaytype') == 'natural';
 		cpuControlled = on && !naturalBot;
 		if (on) invalidateScore();
-		botplayTxt.text = naturalBot ? 'NATURAL BOTPLAY' : Language.getPhrase("Botplay").toUpperCase();
+		botplayTxt.text = naturalBot ? naturalBotLabel() : Language.getPhrase("Botplay").toUpperCase();
 		botplayTxt.visible = on;
 		botplayTxt.alpha = 1;
 		botplaySine = 0;
