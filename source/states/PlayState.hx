@@ -286,6 +286,7 @@ class PlayState extends MusicBeatState
 	public var cameraSpeed:Float = 1;
 
 	public var songScore:Float = 0;
+	public var botScore:Float = 0; // cuma tampilan, gak disimpan
 	public var songHits:Float = 0;
 	public var songMisses:Float = 0;
 	public var scoreTxt:FlxText;
@@ -1620,42 +1621,6 @@ class PlayState extends MusicBeatState
 		updateScoreText();
 	}
 
-	// Dipanggil PauseSubState setelah menu Gameplay Changers ditutup
-	public function applyGameplaySettings(before:Map<String, Dynamic>):Void
-	{
-		var now = ClientPrefs.data.gameplaySettings;
-		var changed = function(key:String):Bool return before.get(key) != now.get(key);
-
-		if (changed('songspeed'))
-		{
-			playbackRate = ClientPrefs.getGameplaySetting('songspeed');
-			invalidateScore();
-		}
-		if (changed('scrolltype') || changed('scrollspeed'))
-		{
-			songSpeedType = ClientPrefs.getGameplaySetting('scrolltype');
-			var speed:Float = ClientPrefs.getGameplaySetting('scrollspeed');
-			songSpeed = songSpeedType == 'constant' ? speed : SONG.speed * speed;
-			invalidateScore();
-		}
-		if (changed('healthgain') || changed('healthloss') || changed('instakill') || changed('instacrash'))
-		{
-			healthGain = ClientPrefs.getGameplaySetting('healthgain');
-			healthLoss = ClientPrefs.getGameplaySetting('healthloss');
-			instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
-			instacrashOnMiss = ClientPrefs.getGameplaySetting('instacrash');
-			invalidateScore();
-		}
-		if (changed('practice'))
-		{
-			practiceMode = ClientPrefs.getGameplaySetting('practice');
-			invalidateScore();
-			updateScoreText();
-		}
-		if ((changed('botplay') || changed('botplaytype')) && !ffmpegMode && showNotes)
-			setBotplay(ClientPrefs.getGameplaySetting('botplay'));
-	}
-
 	public function clearNotesBefore(time:Float)
 	{
 		var i:Int = unspawnNotes.length - 1;
@@ -1752,6 +1717,7 @@ class PlayState extends MusicBeatState
 				'Notes: {2} + {3} = {4} | HP: {5}',
 				[ songScore, opComboStr, comboStr, notesStr, hpShowStr ]
 			);
+			tempScoreStr = 'Botplay Score: ' + (numberDelimit ? formatD(botScore) : Std.string(botScore)) + ' | ' + tempScoreStr;
 			
 		}
 		if (!cpuControlled && ClientPrefs.data.scoreStyle != 'Psych Engine')
@@ -3586,6 +3552,7 @@ class PlayState extends MusicBeatState
 		if (skipCnt > 0) {
 			opCombo += skipOp; opSideHit += skipOp;
 			combo += skipBf; bfSideHit += skipBf;
+			if (cpuControlled) botScore += 350.0 * skipBf;
 			skipTotalCnt += skipCnt;
 
 			if (skipOp > 0 && !camZooming) camZooming = true;
@@ -5463,6 +5430,7 @@ class PlayState extends MusicBeatState
 				maxCombo = Math.max(maxCombo, combo);
 				if (showPopups) popUpHitNote = note;
 				if (!cpuControlled) addScore(note);
+				else botScore += 350 * note.density;
 			}
 
 			bfHit = true;
