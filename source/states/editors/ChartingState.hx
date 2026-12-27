@@ -1488,7 +1488,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 										resetSelectedNotes();
 		
 									selectedNotes.push(noteAdded);
-									addUndoAction(ADD_NOTE, {notes: [noteAdded]});
+									addUndoAction(ADD_NOTE, {notes: addEzSpam(noteAdded, noteSetupData)});
+									if (ezSpamCheckBox.checked) softReloadNotes();
 								}
 								else if(!lockedEvents)
 								{
@@ -1712,7 +1713,8 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 									resetSelectedNotes();
 	
 								selectedNotes.push(noteAdded);
-								addUndoAction(ADD_NOTE, {notes: [noteAdded]});
+								addUndoAction(ADD_NOTE, {notes: addEzSpam(noteAdded, noteSetupData)});
+								if (ezSpamCheckBox.checked) softReloadNotes();
 							}
 							else if(!lockedEvents)
 							{
@@ -3028,6 +3030,43 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 	var strumTimeStepper:PsychUINumericStepper;
 	var noteTypeDropDown:PsychUIDropDownMenu;
 	var noteTypes:Array<String>;
+	var ezSpamCheckBox:PsychUICheckBox;
+	var ezCountStepper:PsychUINumericStepper;
+	var ezMultStepper:PsychUINumericStepper;
+	var ezSideStepper:PsychUINumericStepper;
+
+	// EZ Spam Mode (ported from JS Engine)
+	function addEzSpam(first:MetaNote, data:Array<Dynamic>):Array<MetaNote>
+	{
+		var added:Array<MetaNote> = [first];
+		if (!ezSpamCheckBox.checked) return added;
+
+		var mult:Float = ezMultStepper.value;
+		var total:Int = Std.int(Math.min(ezCountStepper.value * mult, 20000));
+		var side:Int = Std.int(ezSideStepper.value);
+		var lanes:Int = GRID_COLUMNS_PER_PLAYER * GRID_PLAYERS;
+		var sec:Int = 0;
+		for (i in 1...total)
+		{
+			var time:Float = data[0] + (Conductor.stepCrochet / mult) * i;
+			while (sec + 1 < cachedSectionTimes.length && time >= cachedSectionTimes[sec + 1]) sec++;
+			if (sec >= PlayState.SONG.notes.length) break;
+
+			var lane:Int = ((Std.int(data[1]) + side * i) % lanes + lanes) % lanes;
+			var copy:Array<Dynamic> = data.copy();
+			copy[0] = time;
+			copy[1] = lane;
+
+			var note:MetaNote = createNote(copy, sec);
+			var pos:Int = notes.length;
+			while (pos > 0 && notes[pos - 1].strumTime > time) pos--;
+			notes.insert(pos, note);
+			selectedNotes.push(note);
+			added.push(note);
+		}
+		return added;
+	}
+
 	function addNoteTab()
 	{
 		var tab_group = mainBox.getTab('Note').menu;
@@ -3110,6 +3149,17 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 		tab_group.add(new FlxText(noteTypeDropDown.x, noteTypeDropDown.y - 15, 80, 'Note Type:'));
 		tab_group.add(susLengthStepper);
 		tab_group.add(strumTimeStepper);
+		ezSpamCheckBox = new PsychUICheckBox(objX, 140, 'Enable EZ Spam Mode', 140);
+		ezCountStepper = new PsychUINumericStepper(objX, 180, 1, 16, 1, 9999, 0, 60);
+		ezMultStepper = new PsychUINumericStepper(objX + 95, 180, 1, 1, 1, 64, 0, 60);
+		ezSideStepper = new PsychUINumericStepper(objX + 190, 180, 1, 0, -7, 7, 0, 60);
+		tab_group.add(new FlxText(ezCountStepper.x, ezCountStepper.y - 15, 80, 'Steps:'));
+		tab_group.add(new FlxText(ezMultStepper.x, ezMultStepper.y - 15, 90, 'Notes/step:'));
+		tab_group.add(new FlxText(ezSideStepper.x, ezSideStepper.y - 15, 80, 'Lane shift:'));
+		tab_group.add(ezSpamCheckBox);
+		tab_group.add(ezCountStepper);
+		tab_group.add(ezMultStepper);
+		tab_group.add(ezSideStepper);
 		tab_group.add(noteTypeDropDown);
 	}
 
