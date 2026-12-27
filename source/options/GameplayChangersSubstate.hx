@@ -83,7 +83,7 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 		optionsArray.push(new GameplayOption('Instant crash on Miss', 'instacrash', BOOL, false));
 		optionsArray.push(new GameplayOption('Practice Mode', 'practice', BOOL, false));
 		optionsArray.push(new GameplayOption('Botplay', 'botplay', BOOL, false));
-		optionsArray.push(new GameplayOption('Botplay Type', 'botplaytype', STRING, 'normal', ["normal", "natural"]));
+		optionsArray.push(new GameplayOption('Botplay Type', 'botplaytype', STRING, 'normal', ["normal", "natural", "skill issue"]));
 		optionsArray.push(new GameplayOption('Play Mode', 'playmode', STRING, 'normal', ["normal", "opponent", "both"]));
 	}
 
