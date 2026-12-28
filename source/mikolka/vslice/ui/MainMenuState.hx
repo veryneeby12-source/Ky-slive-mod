@@ -1,6 +1,6 @@
 package mikolka.vslice.ui;
 
-import mikolka.vslice.ui.mainmenu.DesktopMenuState;
+import mikolka.vslice.ui.mainmenu.KyMenuState;
 import mikolka.compatibility.ui.MainMenuHooks;
 import mikolka.compatibility.VsliceOptions;
 import mikolka.compatibility.ModsHelper;
@@ -67,31 +67,12 @@ class MainMenuState extends MusicBeatState
 		magenta.color = 0xFFfd719b;
 		add(magenta);
 
-		var padding:Float = 8;
-		var hrkVer:FlxText = new FlxText(padding, FlxG.height - 78 - padding, FlxG.width, 'My-Slice v' + hrkVersion, 12);
-		var psliceVer:FlxText = new FlxText(padding, FlxG.height - 58 - padding, FlxG.width, 'P-Slice v${pSliceVersion}', 12);
-		var psychVer:FlxText = new FlxText(padding, FlxG.height - 38 - padding, FlxG.width, 'Psych Engine v' + psychEngineVersion, 12);
-		var fnfVer:FlxText = new FlxText(padding, FlxG.height - 18 - padding, FlxG.width, 'Friday Night Funkin\' v${funkinVersion}', 12);
-
-		hrkVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		psliceVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		
-		hrkVer.scrollFactor.set();
-		psliceVer.scrollFactor.set();
-		psychVer.scrollFactor.set();
-		fnfVer.scrollFactor.set();
-		
-		hrkVer.antialiasing = ClientPrefs.data.antialiasing;
-		psliceVer.antialiasing = ClientPrefs.data.antialiasing;
-		psychVer.antialiasing = ClientPrefs.data.antialiasing;
-		fnfVer.antialiasing = ClientPrefs.data.antialiasing;
-
-		add(hrkVer);
-		add(psliceVer);
-		add(psychVer);
-		add(fnfVer);
+		var info:FlxText = new FlxText(16, FlxG.height - 48, FlxG.width - 32,
+			'Ky-Slive v${hrkVersion}\nP-Slice v${pSliceVersion} | Psych v${psychEngineVersion} | FNF v${funkinVersion}', 16);
+		info.setFormat(Paths.font("vcr.ttf"), 16, 0xFF8C93A8, LEFT);
+		info.scrollFactor.set();
+		info.antialiasing = ClientPrefs.data.antialiasing;
+		add(info);
 
 		#if ACHIEVEMENTS_ALLOWED
 		// Unlocks "Freaky on a Friday Night" achievement if it's a Friday and between 18:00 PM and 23:59 PM
@@ -105,12 +86,7 @@ class MainMenuState extends MusicBeatState
 		#end
 
 		super.create();
-		#if TOUCH_CONTROLS_ALLOWED
-		if (controls.mobileC)
-			new mobile.states.MobileMenuState(this);
-		else
-		#end
-		new DesktopMenuState(this);
+		new KyMenuState(this);
 	}
 	
 	function goToOptions()
