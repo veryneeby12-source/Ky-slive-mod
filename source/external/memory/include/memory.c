@@ -28,10 +28,10 @@
 #endif
 
 #else
-#error "Cannot define getPeakRSS( ) or getCurrentRSS( ) for an unknown OS."
+#error "Cannot define kyGetPeakRSS( ) or kyGetCurrentRSS( ) for an unknown OS."
 #endif
 
-size_t getPeakRSS() {
+static size_t kyGetPeakRSS() {
     #if defined(_WIN32)
         /* Windows -------------------------------------------------- */
         PROCESS_MEMORY_COUNTERS info;
@@ -68,7 +68,7 @@ size_t getPeakRSS() {
     #endif
 }
 
-size_t getCurrentRSS() {
+static size_t kyGetCurrentRSS() {
     #if defined(_WIN32)
         /* Windows -------------------------------------------------- */
         PROCESS_MEMORY_COUNTERS info;

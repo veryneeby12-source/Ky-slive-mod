@@ -5,11 +5,11 @@
      * memory use) measured in bytes, or zero if the value cannot be
      * determined on this OS.
      */
-    extern size_t getPeakRSS();
+    static size_t kyGetPeakRSS();
 
     /**
      * Returns the current resident set size (physical memory use) measured
      * in bytes, or zero if the value cannot be determined on this OS.
      */
-    extern size_t getCurrentRSS();
+    static size_t kyGetCurrentRSS();
 #endif

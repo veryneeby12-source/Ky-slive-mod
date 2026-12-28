@@ -18,14 +18,14 @@ extern class Memory {
 	 * memory use) measured in bytes, or zero if the value cannot be
 	 * determined on this OS.
 	 */
-	@:native("getPeakRSS")
+	@:native("kyGetPeakRSS")
 	public static function getPeakUsage():Float;
 
 	/**
  	 * Returns the current resident set size (physical memory use) measured
  	 * in bytes, or zero if the value cannot be determined on this OS.
 	 */
-	@:native("getCurrentRSS")
+	@:native("kyGetCurrentRSS")
 	public static function getCurrentUsage():Float;
 }
 #else
