@@ -41,8 +41,8 @@ class CreditsState extends MusicBeatState
 		#end
 
 		var defaultList:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
-			['My-Slice Engine Team'],
-			['iyabalgglol',		'',					'Developer of My-Slice Engine',								'https://github.com/veryneeby12-source',	'1890ff'],
+			['Ky-Slive Engine Team'],
+			['iyabalgglol',		'',					'Developer of Ky-Slive Engine',								'https://github.com/veryneeby12-source',	'1890ff'],
 			[""],
 			['Mods'],
 			['mynamedeptismok',	'',					'Creator of DeppyDebug HUD',										'',										'aa00ff'],
