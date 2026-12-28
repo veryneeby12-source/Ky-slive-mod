@@ -133,8 +133,8 @@ class StorageUtil
 enum abstract StorageType(String) from String to String
 {
 	final forcedPath = '/storage/emulated/0/';
-	final packageNameLocal = 'com.myslice.engine';
-	final fileLocal = 'My-Slice';
+	final packageNameLocal = 'com.kyslive.engine';
+	final fileLocal = 'Ky-Slive';
 
 	var INTERNAL = "INTERNAL";
 	var EXTERNAL = "EXTERNAL";

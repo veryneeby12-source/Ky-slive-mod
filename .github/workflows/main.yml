@@ -16,12 +16,12 @@ jobs:
           - name: Desktop
             os: ubuntu-latest
             setupScript: sh ./setup/unix.sh
-            CACHE_NAME: My-Slice.desktop-cache
+            CACHE_NAME: Ky-Slive.desktop-cache
 
           - name: Mobile
             os: macos-latest
             setupScript: sh ./setup/mobile.sh
-            CACHE_NAME: My-Slice.mobile-cache
+            CACHE_NAME: Ky-Slive.mobile-cache
     uses: ./.github/workflows/dependencies.yml
     with:
       os: ${{ matrix.os }}
@@ -34,10 +34,10 @@ jobs:
     uses: ./.github/workflows/mac-universal.yml
     with:
       exportPath: macos
-      artifactName: My-Slice_0.2.3_macos
+      artifactName: Ky-Slive_0.2.3_macos
       artifactPath: export/release/macos/bin/*
-      cachePath: My-Slice.build-macos
-      cacheLibrariesPath: My-Slice.mobile-cache
+      cachePath: Ky-Slive.build-macos
+      cacheLibrariesPath: Ky-Slive.mobile-cache
   BuildDesktop:
     name: ${{ matrix.name }}
     needs: BuildCaches
@@ -49,18 +49,18 @@ jobs:
             os: windows-2022
             buildArgs: windows
             exportPath: windows
-            artifactName: My-Slice_0.2.3_windows
+            artifactName: Ky-Slive_0.2.3_windows
             artifactPath: export\release\windows\bin\*
-            cachePath: My-Slice.build-windows
-            cacheLibrariesPath: My-Slice.desktop-cache
+            cachePath: Ky-Slive.build-windows
+            cacheLibrariesPath: Ky-Slive.desktop-cache
           - name: Linux
             os: ubuntu-22.04
             buildArgs: linux
             exportPath: linux
-            artifactName: My-Slice_0.2.3_linux
+            artifactName: Ky-Slive_0.2.3_linux
             artifactPath: export/release/linux/bin/*
-            cachePath: My-Slice.build-linux
-            cacheLibrariesPath: My-Slice.desktop-cache
+            cachePath: Ky-Slive.build-linux
+            cacheLibrariesPath: Ky-Slive.desktop-cache
 
     uses: ./.github/workflows/build.yml
     with:
@@ -84,18 +84,18 @@ jobs:
             os: macos-15
             buildArgs: "android"
             exportPath: android
-            artifactName: My-Slice_0.2.3_android
+            artifactName: Ky-Slive_0.2.3_android
             artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
-            cachePath: My-Slice.build-android
-            cacheLibrariesPath: My-Slice.mobile-cache
+            cachePath: Ky-Slive.build-android
+            cacheLibrariesPath: Ky-Slive.mobile-cache
           - name: iOS
             os: macos-15
             buildArgs: "ios -nosign"
             exportPath: ios
-            artifactName: My-Slice_0.2.3_ios
+            artifactName: Ky-Slive_0.2.3_ios
             artifactPath: "export/release/ios/build/Release-iphoneos/*.ipa"
-            cachePath: My-Slice.build-ios
-            cacheLibrariesPath: My-Slice.mobile-cache
+            cachePath: Ky-Slive.build-ios
+            cacheLibrariesPath: Ky-Slive.mobile-cache
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:

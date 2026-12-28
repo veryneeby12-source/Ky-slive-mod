@@ -1,6 +1,6 @@
-# My-Slice Engine
+# Ky-Slive Engine
 
-**My-Slice** is a Friday Night Funkin' engine focused on optimization and large charts. It is a fork of [H-Slice](https://github.com/HRK-EXEX/H-Slice) by **HRK.EXEX**, which builds on [P-Slice](https://github.com/Psych-Slice/P-Slice) and Psych Engine.
+**Ky-Slive** is a Friday Night Funkin' engine focused on optimization and large charts. It is based on [My-Slice](https://github.com/veryneeby12-source/My-Slice), a fork of [H-Slice](https://github.com/HRK-EXEX/H-Slice) by **HRK.EXEX**, which builds on [P-Slice](https://github.com/Psych-Slice/P-Slice) and Psych Engine.
 
 ## Features
 

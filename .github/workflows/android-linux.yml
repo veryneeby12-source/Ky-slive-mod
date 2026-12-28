@@ -38,6 +38,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: My-Slice_android
+          name: Ky-Slive_android
           path: export/release/android/bin/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
